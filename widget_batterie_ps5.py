@@ -28,6 +28,7 @@ import struct
 import sys
 import threading
 import time
+import webbrowser
 import zlib
 from ctypes import wintypes, byref, sizeof, POINTER
 
@@ -724,6 +725,9 @@ MIN_W = 170
 MIN_H = 105
 GRIP = 18
 
+# Profil Discord affiché en cas de souci (manette non détectée, erreur...).
+DISCORD_URL = "https://discord.com/users/809470888101543977"
+
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 RUN_VALUE = "PS5BatteryWidget"
 
@@ -812,6 +816,10 @@ class BatteryWidget:
 
         self._drag = None
         self._resize = None
+        self._discord_hit = None       # zone cliquable du lien Discord
+        self._hover_discord = False
+        self._sparkle_phase = 0
+        self._sparkle_job = None
         self.canvas.bind("<ButtonPress-1>", self.on_press)
         self.canvas.bind("<B1-Motion>", self.on_motion)
         self.canvas.bind("<ButtonRelease-1>", self.on_release)
@@ -873,12 +881,17 @@ class BatteryWidget:
         )
 
         self.menu.add_separator()
+        self.menu.add_command(label="Aide / Discord", command=self.open_discord)
+        self.menu.add_separator()
         self.menu.add_command(label="Masquer", command=self.hide)
         self.menu.add_separator()
         self.menu.add_command(label="Quitter", command=self.quit)
 
     # --- déplacement / redimensionnement ---
     def on_press(self, e):
+        if self._hit_discord(e.x, e.y):
+            self.open_discord()
+            return
         w = self.canvas.winfo_width()
         h = self.canvas.winfo_height()
         if e.x >= w - GRIP and e.y >= h - GRIP:
@@ -904,13 +917,57 @@ class BatteryWidget:
         self._drag = None
         self._resize = None
 
+    # --- lien Discord (visible en cas de souci) ---
+    def _hit_discord(self, x, y):
+        b = self._discord_hit
+        return bool(b) and b[0] <= x <= b[2] and b[1] <= y <= b[3]
+
+    def open_discord(self):
+        try:
+            webbrowser.open(DISCORD_URL)
+        except Exception:
+            pass
+
     def on_hover(self, e):
         w = self.canvas.winfo_width()
         h = self.canvas.winfo_height()
-        if e.x >= w - GRIP and e.y >= h - GRIP:
+
+        over_discord = self._hit_discord(e.x, e.y)
+        if over_discord != self._hover_discord:
+            self._hover_discord = over_discord
+            if over_discord:
+                self._sparkle_phase = 0
+                if self._sparkle_job is None:
+                    self._sparkle_job = self.root.after(60, self._animate_sparkles)
+            elif self._sparkle_job is not None:
+                self.root.after_cancel(self._sparkle_job)
+                self._sparkle_job = None
+            self.draw()
+
+        if over_discord:
+            self.canvas.configure(cursor="hand2")
+        elif e.x >= w - GRIP and e.y >= h - GRIP:
             self.canvas.configure(cursor="size_nw_se")
         else:
             self.canvas.configure(cursor="")
+
+    def _animate_sparkles(self):
+        self._sparkle_job = None
+        if not self._hover_discord or not self._discord_hit:
+            self._hover_discord = False
+            return
+        self._sparkle_phase = (self._sparkle_phase + 1) % 40
+        self.draw()
+        self._sparkle_job = self.root.after(80, self._animate_sparkles)
+
+    def _stop_sparkles(self):
+        self._hover_discord = False
+        if self._sparkle_job is not None:
+            try:
+                self.root.after_cancel(self._sparkle_job)
+            except Exception:
+                pass
+            self._sparkle_job = None
 
     def set_size(self, w, h):
         self.root.geometry(f"{w}x{h}")
@@ -930,6 +987,7 @@ class BatteryWidget:
         self.root.lift()
 
     def hide(self):
+        self._stop_sparkles()
         self.root.withdraw()
 
     def _on_tray_left(self):
@@ -1031,6 +1089,7 @@ class BatteryWidget:
         self.f_small.configure(size=max(7, round(9 * s)))
 
         c.delete("all")
+        self._discord_hit = None
 
         c.create_polygon(
             rounded_rect_points(0, 0, W, H, 18 * s),
@@ -1050,14 +1109,68 @@ class BatteryWidget:
             c.create_text(130 * sx, 128 * sy, text=self.status_text(status, conn),
                           anchor="center", fill=STATUS_COLOR, font=self.f_small)
         else:
-            c.create_text(130 * sx, 78 * sy, text="Non connectée", anchor="center",
+            c.create_text(130 * sx, 64 * sy, text="Non connectée", anchor="center",
                           fill=GRAY, font=self.f_med)
-            c.create_text(130 * sx, 108 * sy, text="Allume ta manette pour voir sa batterie",
+            c.create_text(130 * sx, 88 * sy, text="Allume ta manette pour voir sa batterie",
                           anchor="center", fill=STATUS_COLOR, font=self.f_small)
+            # Un souci ? Le profil Discord est proposé (scintille au survol).
+            self.draw_discord(c, 130 * sx, 114 * sy)
 
-        # poignée de redimensionnement
-        c.create_line(W - GRIP, H - 4, W - 4, H - GRIP, fill="#3a4152", width=2)
-        c.create_line(W - GRIP + 6, H - 4, W - 4, H - GRIP + 6, fill="#3a4152", width=2)
+        # Poignée de redimensionnement volontairement invisible :
+        # la fonction reste active en tirant le coin inférieur droit.
+
+    def draw_discord(self, c, cx, cy):
+        """Lien vers le profil Discord, affiché quand il y a un souci."""
+        hover = self._hover_discord
+        color = "#7fd4ff" if hover else "#4a9bff"
+        item = c.create_text(
+            cx, cy, text="Un souci ?  Mon Discord", anchor="center",
+            fill=color, font=self.f_small,
+        )
+        b = c.bbox(item)
+        if not b:
+            return
+        # Zone cliquable un peu plus large que le texte.
+        self._discord_hit = (b[0] - 6, b[1] - 4, b[2] + 6, b[3] + 4)
+
+        uy = b[3] + 3
+        c.create_line(b[0], uy, b[2], uy,
+                      fill="#2f7bff" if hover else "#2b3a55", width=1)
+        if not hover:
+            return
+
+        # Reflet qui balaie le soulignement.
+        span = max(1, b[2] - b[0])
+        pos = b[0] + span * (self._sparkle_phase / 40.0)
+        c.create_line(max(b[0], pos - 14), uy, min(b[2], pos + 14), uy,
+                      fill="#e6f6ff", width=1)
+
+        # Petites étincelles animées autour du lien.
+        sparks = (
+            (-0.10, -1.05, 3.4, 0.00),
+            (0.60, -1.15, 2.4, 0.35),
+            (-0.16, 1.00, 2.6, 0.60),
+            (0.92, 0.85, 3.0, 0.80),
+            (1.05, -0.55, 2.2, 0.15),
+        )
+        hgt = max(1, b[3] - b[1])
+        for fx, fy, r, ph in sparks:
+            t = (self._sparkle_phase / 40.0 + ph) % 1.0
+            k = 0.35 + 0.65 * abs(math.sin(t * math.pi))
+            px = b[0] + span * fx
+            py = cy + hgt * fy
+            fill = "#ffffff" if t < 0.5 else "#8fd3ff"
+            c.create_polygon(self._star_points(px, py, r * k),
+                             fill=fill, outline="")
+
+    @staticmethod
+    def _star_points(cx, cy, r):
+        pts = []
+        for i in range(8):
+            a = -math.pi / 2 + i * math.pi / 4
+            rr = r if i % 2 == 0 else r * 0.28
+            pts.extend((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+        return pts
 
     def draw_battery(self, c, percent, status, color, sx, sy, s):
         bx1, by1, bx2, by2 = 26 * sx, 56 * sy, 96 * sx, 96 * sy

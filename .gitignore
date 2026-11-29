@@ -9,4 +9,4 @@ __pycache__/
 erreur.log
 
 # Autre projet présent dans le dossier (sans rapport avec le widget)
-index.html
+/index.html

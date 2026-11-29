@@ -6,6 +6,14 @@ ou **DualSense Edge** (PS5), en USB ou en Bluetooth.
 Aucune dépendance à installer : ça utilise uniquement Python + tkinter + l'API
 Windows (lecture des rapports HID de la manette).
 
+🌐 [**Page du projet**](https://krosovo.github.io/widget-batterie-ps5/) — présentation, aperçu et support.
+
+💬 [**Discord**](https://discord.com/users/809470888101543977) — support, signalement de bugs et suggestions.
+
+## 📸 Aperçu
+
+![Widget batterie PS5](docs/assets/apercu-connecte.svg)
+
 ## ⚙️ Prérequis
 
 - **Windows 10 ou 11**
@@ -20,7 +28,7 @@ Windows (lecture des rapports HID de la manette).
 ## 🖱️ Utiliser
 
 - **Clic gauche + glisser** : déplacer la fenêtre
-- **Coin en bas à droite** : redimensionner
+- **Coin inférieur droit** (zone invisible) : redimensionner
 - **Clic droit** : menu (voir plus bas)
 - **Icône dans la barre des tâches** (zone de notification) :
   - clic gauche : afficher / masquer la fenêtre
@@ -36,6 +44,7 @@ Windows (lecture des rapports HID de la manette).
 | Taille → Petit / Moyen / Grand | Tailles prédéfinies |
 | Masquer quand la manette s'éteint | Masque la fenêtre 3 s après extinction de la manette |
 | Démarrer avec Windows | Lance le widget automatiquement à l'ouverture de session |
+| Aide / Discord | Ouvre le profil Discord (support) |
 | Masquer | Masque la fenêtre (ré-ouvrable via l'icône de la barre des tâches) |
 | Quitter | Ferme complètement le widget |
 
@@ -70,7 +79,8 @@ py widget_batterie_ps5.py --list   # liste les périphériques Sony détectés
 ## ❓ Dépannage
 
 - **« Non connectée »** : allume ta manette (touche PS). Si elle est en USB,
-  débranche/rebranche-la.
+  débranche/rebranche-la. Le lien **« Un souci ? Mon Discord »** s'affiche
+  alors sous le message : clique dessus pour ouvrir le profil Discord.
 - **Fenêtre introuvable** : elle est peut-être masquée — clique sur l'icône
   dans la barre des tâches, ou relance le `.bat`.
 - **Rien ne s'affiche** : lance `py widget_batterie_ps5.py` dans un terminal
@@ -78,3 +88,7 @@ py widget_batterie_ps5.py --list   # liste les périphériques Sony détectés
 
 *Le niveau est lu directement dans les rapports HID de la manette, selon le
 même format que le pilote Linux officiel `hid-playstation`.*
+
+## 📄 Licence
+
+MIT — voir [LICENSE](LICENSE).
