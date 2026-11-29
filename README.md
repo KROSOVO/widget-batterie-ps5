@@ -1,0 +1,80 @@
+# 🎮 Widget batterie PS5 (Windows)
+
+Une petite fenêtre flottante qui affiche la batterie de ta manette **DualSense**
+ou **DualSense Edge** (PS5), en USB ou en Bluetooth.
+
+Aucune dépendance à installer : ça utilise uniquement Python + tkinter + l'API
+Windows (lecture des rapports HID de la manette).
+
+## ⚙️ Prérequis
+
+- **Windows 10 ou 11**
+- **Python 3.8+** avec `tkinter` (inclus dans l'installateur officiel de python.org)
+- Une manette **DualSense** ou **DualSense Edge**, appairée en USB ou Bluetooth
+
+## ▶️ Lancer
+
+- **Double-clic** sur `lancer-widget-ps5.bat`
+- ou dans un terminal : `py widget_batterie_ps5.py`
+
+## 🖱️ Utiliser
+
+- **Clic gauche + glisser** : déplacer la fenêtre
+- **Coin en bas à droite** : redimensionner
+- **Clic droit** : menu (voir plus bas)
+- **Icône dans la barre des tâches** (zone de notification) :
+  - clic gauche : afficher / masquer la fenêtre
+  - clic droit : même menu
+- Relancer le script pendant qu'il tourne déjà **ré-affiche la fenêtre**
+  (une seule instance à la fois).
+
+## 📋 Menu (clic droit)
+
+| Option | Effet |
+|---|---|
+| Toujours au premier plan | Passe la fenêtre au-dessus des autres (sinon elle reste derrière) |
+| Taille → Petit / Moyen / Grand | Tailles prédéfinies |
+| Masquer quand la manette s'éteint | Masque la fenêtre 3 s après extinction de la manette |
+| Démarrer avec Windows | Lance le widget automatiquement à l'ouverture de session |
+| Masquer | Masque la fenêtre (ré-ouvrable via l'icône de la barre des tâches) |
+| Quitter | Ferme complètement le widget |
+
+## ✨ Comportement
+
+- La fenêtre apparaît **automatiquement quand tu allumes ta manette** et se
+  masque quand tu l'éteins (option activable/désactivable).
+- Elle est **derrière les autres fenêtres** par défaut (elle ne gêne pas).
+- La position et la taille sont mémorisées entre deux lancements.
+
+## 🎨 Ce que ça affiche
+
+| État | Couleur / texte |
+|------|-----------------|
+| ≥ 50 % | vert |
+| 20–49 % | orange |
+| < 20 % | rouge |
+| En charge | bleu + éclair ⚡ |
+| Chargée | vert + « Chargée » |
+| Manette éteinte | « Non connectée » |
+
+*La batterie est affichée au milieu de sa plage réelle : le niveau `0`
+(= 0–9 %) s'affiche donc **5 %**, le niveau `10` (= 100 %) s'affiche 100 %.*
+
+## 🛠️ Diagnostic (optionnel)
+
+```powershell
+py widget_batterie_ps5.py --once   # lit et affiche la batterie une seule fois
+py widget_batterie_ps5.py --list   # liste les périphériques Sony détectés
+```
+
+## ❓ Dépannage
+
+- **« Non connectée »** : allume ta manette (touche PS). Si elle est en USB,
+  débranche/rebranche-la.
+- **Fenêtre introuvable** : elle est peut-être masquée — clique sur l'icône
+  dans la barre des tâches, ou relance le `.bat`.
+- **Rien ne s'affiche** : lance `py widget_batterie_ps5.py` dans un terminal
+  pour voir l'erreur éventuelle.
+
+*Le niveau est lu directement dans les rapports HID de la manette, selon le
+même format que le pilote Linux officiel `hid-playstation`.*

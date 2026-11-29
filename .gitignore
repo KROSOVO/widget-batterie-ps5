@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Fichiers générés à l'exécution du widget
+.widget_ps5.cfg
+.widget_ps5.ico
+erreur.log
+
+# Autre projet présent dans le dossier (sans rapport avec le widget)
+index.html
