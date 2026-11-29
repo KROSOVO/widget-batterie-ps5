@@ -825,6 +825,7 @@ class BatteryWidget:
         self.canvas.bind("<ButtonRelease-1>", self.on_release)
         self.canvas.bind("<Button-3>", self.show_menu)
         self.canvas.bind("<Motion>", self.on_hover)
+        self.canvas.bind("<Leave>", self.on_leave)
         self.canvas.bind("<Configure>", lambda e: self.draw())
 
         self._build_menu()
@@ -969,6 +970,12 @@ class BatteryWidget:
                 pass
             self._sparkle_job = None
 
+    def on_leave(self, e):
+        """La souris quitte la fenêtre : on coupe les étincelles."""
+        if self._hover_discord:
+            self._stop_sparkles()
+            self.draw()
+
     def set_size(self, w, h):
         self.root.geometry(f"{w}x{h}")
 
@@ -1003,12 +1010,18 @@ class BatteryWidget:
             self.hide()
 
     def _popup_menu_at_cursor(self):
+        self._stop_sparkles()
+        self.draw()
         try:
             self.menu.tk_popup(self.root.winfo_pointerx(), self.root.winfo_pointery())
         finally:
             self.menu.grab_release()
 
     def show_menu(self, e):
+        # Clic droit : on arrête le scintillement du lien Discord avant
+        # d'ouvrir le menu (sinon l'animation continue pendant le menu).
+        self._stop_sparkles()
+        self.draw()
         try:
             self.menu.tk_popup(e.x_root, e.y_root)
         finally:

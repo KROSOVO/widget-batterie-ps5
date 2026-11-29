@@ -7,11 +7,11 @@
       <stop offset="1" stop-color="#060a12"/>
     </linearGradient>
     <radialGradient id="glow" cx=".5" cy="0" r=".85">
-      <stop offset="0" stop-color="#0a84ff" stop-opacity=".26"/>
-      <stop offset="1" stop-color="#0a84ff" stop-opacity="0"/>
+      <stop offset="0" stop-color="#59c7ff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#59c7ff" stop-opacity="0"/>
     </radialGradient>
-    <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
-      <path d="M26 0H0V26" fill="none" stroke="#ffffff" stroke-opacity=".035"/>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.2" fill="#ffffff" fill-opacity=".06"/>
     </pattern>
     <filter id="shadow" x="-40%" y="-40%" width="180%" height="200%">
       <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity=".6"/>
@@ -23,9 +23,9 @@
   <rect width="640" height="400" fill="url(#grid)"/>
 
   <!-- câble décoratif en fond -->
-  <g opacity=".16" stroke="#0a84ff" fill="none" stroke-width="3" stroke-linecap="round">
+  <g opacity=".16" stroke="#59c7ff" fill="none" stroke-width="3" stroke-linecap="round">
     <path d="M40 300c40-56 86-8 124-46s20-94 62-118"/>
-    <rect x="226" y="122" width="18" height="32" rx="4" fill="#0a84ff" stroke="none"/>
+    <rect x="226" y="122" width="18" height="32" rx="4" fill="#59c7ff" stroke="none"/>
   </g>
 
   <!-- widget -->

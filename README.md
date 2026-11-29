@@ -10,6 +10,8 @@ Windows (lecture des rapports HID de la manette).
 
 💬 [**Discord**](https://discord.com/users/809470888101543977) — support, signalement de bugs et suggestions.
 
+📦 [**Dernière release**](https://github.com/KROSOVO/widget-batterie-ps5/releases/latest) — ZIP prêt à l'emploi (script + lanceur).
+
 ## 📸 Aperçu
 
 ![Widget batterie PS5](docs/assets/apercu-connecte.svg)
@@ -53,7 +55,11 @@ Windows (lecture des rapports HID de la manette).
 - La fenêtre apparaît **automatiquement quand tu allumes ta manette** et se
   masque quand tu l'éteins (option activable/désactivable).
 - Elle est **derrière les autres fenêtres** par défaut (elle ne gêne pas).
-- La position et la taille sont mémorisées entre deux lancements.
+- La position est mémorisée entre deux lancements.
+- La lecture est **passive** : le widget écoute les rapports HID que la manette
+  envoie déjà à Windows, sans jamais lui envoyer de commande (ni vibration, ni
+  LED, ni changement de fréquence). La consommation supplémentaire est donc
+  négligeable.
 
 ## 🎨 Ce que ça affiche
 

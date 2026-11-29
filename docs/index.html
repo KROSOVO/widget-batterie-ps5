@@ -1,140 +1,236 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="dark">
+<html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Widget batterie PS5 by KROSOVO — le niveau de votre manette DualSense toujours à portée d'œil sur Windows, en USB ou Bluetooth, sans aucune dépendance.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Widget batterie PS5 by KROSOVO — le niveau de ta manette DualSense sur Windows, en USB ou Bluetooth, sans dépendance. Aperçu interactif et téléchargement.">
 <meta property="og:title" content="Widget batterie PS5 by KROSOVO">
-<meta property="og:description" content="Le niveau de votre manette DualSense toujours à portée d'œil sur Windows — USB ou Bluetooth, sans dépendance.">
+<meta property="og:description" content="Le niveau de ta manette DualSense toujours visible sur Windows. Aperçu interactif, USB & Bluetooth, zéro dépendance.">
 <meta property="og:url" content="https://krosovo.github.io/widget-batterie-ps5/">
-<meta name="theme-color" content="#060a13">
-<title>Widget batterie PS5 by KROSOVO</title>
+<meta name="theme-color" content="#05080c">
+<title>Widget batterie PS5 — by KROSOVO</title>
 <link rel="icon" type="image/svg+xml" href="assets/icone.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <style>
 *{box-sizing:border-box}
 :root{
-  --bg:#060a13;--panel:#0d131d;--panel2:#131b28;--line:#1f2937;
-  --text:#e9eef7;--muted:#7f8da3;--accent:#2f7bff;--ok:#5dd67f;
-  --glow:color-mix(in srgb,var(--accent) 55%,transparent);
-  --glow2:color-mix(in srgb,var(--accent) 14%,transparent);
-  --font:"Sora","Segoe UI",Arial,sans-serif;
-  --cond:"Barlow Condensed","Arial Narrow",sans-serif;
+  --bg:#05080c;--bg2:#070c12;--panel:#0a1118;--panel2:#0e1720;
+  --line:#1b2934;--line2:#243644;
+  --text:#eaf3f5;--muted:#8496a4;--dim:#5d6f7d;
+  --accent:#5ce1a0;--accent2:#59c7ff;
+  --warn:#ffb454;--danger:#ff6b6b;--ok:#30d158;
+  --font:"Space Grotesk","Segoe UI",Arial,sans-serif;
+  --mono:"JetBrains Mono",Consolas,monospace;
   color-scheme:dark;
 }
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);scroll-behavior:smooth}
+html{scroll-behavior:smooth}
 body{
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
   background-image:
-    radial-gradient(ellipse 60% 40% at 50% -5%,var(--glow2),transparent 70%),
-    radial-gradient(ellipse 40% 30% at 85% 15%,rgba(93,214,127,.06),transparent 70%),
-    repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 1px,transparent 1px 14px);
+    radial-gradient(900px 520px at 8% -8%,rgba(92,225,160,.13),transparent 70%),
+    radial-gradient(760px 460px at 96% 2%,rgba(89,199,255,.11),transparent 72%),
+    radial-gradient(circle at 50% 120%,rgba(92,225,160,.05),transparent 60%);
+  background-repeat:no-repeat;
   min-height:100vh;
 }
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(255,255,255,.055) 1px,transparent 1px);
+  background-size:24px 24px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 55%);
+  mask-image:linear-gradient(180deg,#000 0%,transparent 55%);
+}
+::selection{background:var(--accent);color:#04110a}
 a{color:var(--accent);text-decoration:none}
-::selection{background:var(--accent);color:#fff}
-.wrap{max-width:1060px;margin:0 auto;padding:0 22px}
+img{max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
 
 /* ---------- nav ---------- */
-nav{position:sticky;top:0;z-index:50;background:#060a13d9;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:18px;height:60px}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--cond);font-weight:700;font-size:19px;letter-spacing:1.5px;color:var(--text)}
-.logo .bat{width:27px;height:27px;flex:0 0 auto}
-.logo .bat rect{fill:none;stroke:var(--ok);stroke-width:2.2}
-.logo .bat .fill{fill:var(--ok);stroke:none}
-.logo small{color:var(--muted);font-size:11px;letter-spacing:2px;font-weight:500}
-nav .links{display:flex;gap:4px;margin-left:auto;align-items:center}
-nav .links a{color:var(--muted);font-size:13.5px;font-weight:600;padding:8px 12px;border-radius:9px;letter-spacing:.4px}
-nav .links a:hover{color:var(--text);background:var(--panel2)}
-nav .links .gh{color:var(--text);border:1px solid var(--line);border-radius:9px;margin-left:6px}
-nav .links .gh:hover{border-color:#33415a;background:var(--panel2)}
+nav{position:sticky;top:0;z-index:60;padding:14px 22px 0}
+.navbar{
+  max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:22px;
+  background:rgba(6,10,15,.76);border:1px solid var(--line);border-radius:16px;
+  padding:9px 12px 9px 16px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  box-shadow:0 18px 40px -30px #000;
+}
+.logo{display:flex;align-items:center;gap:10px;color:var(--text);font:600 13px var(--mono);letter-spacing:1.6px}
+.logo .mark{width:30px;height:30px;border-radius:9px;background:rgba(92,225,160,.1);border:1px solid rgba(92,225,160,.35);display:flex;align-items:center;justify-content:center}
+.logo .mark svg{width:17px;height:17px}
+.logo .mark rect{fill:none;stroke:var(--accent);stroke-width:2}
+.logo .mark .fill{fill:var(--accent);stroke:none}
+.logo small{display:block;font:500 8.5px var(--mono);letter-spacing:1.6px;color:var(--dim);margin-top:2px}
+.navlinks{display:flex;align-items:center;gap:2px;margin-left:auto}
+.navlinks a{color:var(--muted);font:500 11.5px var(--mono);letter-spacing:.6px;text-transform:uppercase;padding:9px 11px;border-radius:8px;transition:color .15s,background .15s}
+.navlinks a:hover{color:var(--text);background:#0e1822}
+.ver{font:600 10px var(--mono);letter-spacing:.5px;color:var(--accent);border:1px solid rgba(92,225,160,.35);background:rgba(92,225,160,.07);border-radius:999px;padding:5px 9px;margin-left:8px;white-space:nowrap}
 
 /* ---------- hero ---------- */
-header{padding:88px 0 66px;text-align:center;position:relative;overflow:hidden}
-header::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 45% 55% at 50% 0%,var(--glow2),transparent 70%);pointer-events:none}
-.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#0d131dcc;border-radius:999px;padding:7px 16px;font-size:12.5px;color:var(--muted);letter-spacing:1.2px;font-weight:600}
-.badge .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok);animation:pulse 2.2s infinite}
-@keyframes pulse{50%{opacity:.4}}
-h1{margin:22px 0 10px;font-family:var(--cond);font-weight:700;font-size:clamp(52px,9vw,92px);line-height:.95;letter-spacing:1px;
-   background:linear-gradient(180deg,var(--text),color-mix(in srgb,var(--text) 62%,transparent));
-   -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-h1 .ac{-webkit-text-fill-color:var(--accent);background:none}
-.tagline{max-width:640px;margin:14px auto 0;color:var(--muted);font-size:16.5px;line-height:1.65;font-weight:300}
-.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:34px}
-.btn{display:inline-flex;align-items:center;gap:9px;border:0;border-radius:12px;padding:13px 24px;font:600 14.5px var(--font);cursor:pointer;letter-spacing:.3px;transition:transform .15s,box-shadow .15s,background .15s,border-color .15s}
+.hero{display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center;padding:64px 0 76px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font:500 10.5px var(--mono);letter-spacing:2.2px;color:var(--accent);text-transform:uppercase}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--accent)}
+h1{font-weight:600;font-size:clamp(40px,5.9vw,68px);line-height:1.04;letter-spacing:-2.4px;margin:18px 0 20px}
+h1 .hl{color:var(--accent);position:relative;white-space:nowrap}
+h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:9px;border-radius:4px;background:rgba(92,225,160,.16);z-index:-1}
+.hero p{max-width:520px;margin:0 0 28px;color:var(--muted);font-size:16px;line-height:1.7;font-weight:300}
+.hero p b{color:var(--text);font-weight:500}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;border-radius:11px;padding:12px 19px;font:600 13px var(--font);letter-spacing:.2px;cursor:pointer;transition:transform .15s,box-shadow .2s,border-color .2s,background .2s;border:1px solid transparent}
 .btn:hover{transform:translateY(-2px)}
-.btn svg{width:17px;height:17px;flex:0 0 auto}
-.btn.p{background:var(--accent);color:#fff;box-shadow:0 6px 24px -6px var(--glow)}
-.btn.p:hover{box-shadow:0 10px 30px -6px var(--glow)}
-.btn.g{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
-.btn.g:hover{border-color:#33415a}
-.btn.o{background:none;color:var(--muted);border:1px solid var(--line)}
-.btn.o:hover{color:var(--text);border-color:#33415a}
-.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:44px}
-.stat{border:1px solid var(--line);background:#0d131daa;border-radius:14px;padding:12px 22px;min-width:120px}
-.stat b{display:block;font-family:var(--cond);font-size:26px;font-weight:700;color:var(--accent);letter-spacing:.5px}
-.stat span{font-size:11.5px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.btn svg{width:16px;height:16px;flex:0 0 auto}
+.btn.primary{background:var(--accent);color:#04110a;box-shadow:0 8px 30px -10px rgba(92,225,160,.6)}
+.btn.primary:hover{box-shadow:0 12px 38px -10px rgba(92,225,160,.75)}
+.btn.ghost{background:#0b141c;border-color:var(--line);color:var(--text)}
+.btn.ghost:hover{border-color:var(--line2);background:#0e1923}
+.btn.quiet{background:none;border-color:var(--line);color:var(--muted)}
+.btn.quiet:hover{color:var(--text);border-color:var(--line2)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:26px;font:400 10.5px var(--mono);letter-spacing:.5px;color:var(--dim)}
+.meta span{display:inline-flex;align-items:center;gap:7px}
+.meta i{width:4px;height:4px;border-radius:50%;background:var(--dim);display:inline-block}
+.meta .on{color:var(--accent)}
+.meta .on i{background:var(--accent);box-shadow:0 0 7px var(--accent)}
+
+/* ---------- demo batterie ---------- */
+.demo{
+  position:relative;background:linear-gradient(180deg,#09121a,#070d13);
+  border:1px solid var(--line);border-radius:22px;padding:15px;
+  box-shadow:0 40px 90px -50px #000,inset 0 1px 0 rgba(255,255,255,.03);
+}
+.demo::after{content:"";position:absolute;inset:-1px;border-radius:22px;pointer-events:none;
+  background:linear-gradient(140deg,rgba(92,225,160,.18),transparent 35%,transparent 70%,rgba(89,199,255,.12));
+  -webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+  -webkit-mask-composite:xor;mask-composite:exclude;padding:1px}
+.demo-head{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 13px;font:500 9.5px var(--mono);letter-spacing:1.7px;text-transform:uppercase;color:var(--dim)}
+.live{display:inline-flex;align-items:center;gap:6px;color:var(--accent)}
+.live i{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:pulse 2.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+.wd{
+  position:relative;container-type:inline-size;aspect-ratio:260/150;
+  background:#171a21;border-radius:18px;overflow:hidden;color:#e9eef7;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.035),0 22px 50px -30px #000;
+  transition:box-shadow .25s;
+}
+.wd-title{position:absolute;left:6.9%;top:13.3%;transform:translateY(-50%);font:700 4.2cqw/1 var(--font);color:#8a93a3;letter-spacing:.02em}
+.wd-batt{position:absolute;left:10%;top:37.3%;width:26.9%;height:26.7%;border:.77cqw solid var(--col,#30d158);border-radius:2.7cqw;transition:border-color .25s}
+.wd-batt-in{position:absolute;inset:1.54cqw;border-radius:1.2cqw;overflow:hidden}
+.wd-fill{display:block;height:100%;width:calc(var(--lvl,75)*1%);background:var(--col,#30d158);border-radius:.8cqw;transition:width .25s,background .25s}
+.wd-tip{position:absolute;left:100%;top:30%;width:2.3cqw;height:40%;background:var(--col,#30d158);border-radius:.8cqw;transition:background .25s}
+.wd-bolt{position:absolute;left:50%;top:50%;width:9cqw;height:9cqw;transform:translate(-50%,-50%);fill:#fff;opacity:0;transition:opacity .2s}
+.wd.charging .wd-bolt{opacity:1}
+.wd-pct{position:absolute;left:66.2%;top:52%;transform:translate(-50%,-50%);font:700 10cqw/1 var(--font);color:var(--col,#30d158);transition:color .25s}
+.wd-status{position:absolute;left:50%;top:85.3%;transform:translate(-50%,-50%);font:400 3.5cqw/1 var(--font);color:#8a93a3;white-space:nowrap}
+.wd-off{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.6cqw;padding:0 6%}
+.wd.offline .wd-batt,.wd.offline .wd-pct,.wd.offline .wd-status{display:none}
+.wd.offline .wd-off{display:flex}
+.wd-off-title{font:700 5.4cqw/1 var(--font);color:#5a6270}
+.wd-off-hint{font:400 3.5cqw/1 var(--font);color:#8a93a3}
+.wd-discord{font:400 3.5cqw/1 var(--font);color:#4a9bff;border-bottom:1px solid #2b3a55;padding-bottom:.5cqw;transition:color .15s,border-color .15s}
+.wd-discord:hover{color:#7fd4ff;border-color:#2f7bff}
+
+.ctrl{margin-top:14px;padding:0 2px}
+.ctrl-top{display:flex;justify-content:space-between;align-items:baseline;font:500 9.5px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--dim);margin-bottom:9px}
+.ctrl-top output{font:600 12px var(--mono);color:var(--sc,var(--accent));letter-spacing:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--sc,var(--accent)) 0 var(--p,75%),#16232e var(--p,75%) 100%);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#eaf3f5;border:3px solid var(--sc,var(--accent));box-shadow:0 0 12px rgba(92,225,160,.5);cursor:grab}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#eaf3f5;border:3px solid var(--sc,var(--accent));box-shadow:0 0 12px rgba(92,225,160,.5);cursor:grab}
+input[type=range]:disabled{opacity:.4;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;background:#0a131b;padding:7px 11px;font:500 11px var(--font);color:var(--muted);cursor:pointer;transition:border-color .15s,color .15s}
+.chip:hover{border-color:var(--line2);color:var(--text)}
+.chip input{accent-color:var(--accent);margin:0}
+.chip select{background:none;border:0;color:var(--text);font:500 11px var(--font);outline:none;cursor:pointer}
+.chip select option{background:#0e1720;color:var(--text)}
+.demo-note{margin:11px 2px 0;font:400 10.5px/1.5 var(--mono);color:var(--dim)}
+.demo-note b{color:var(--muted);font-weight:500}
 
 /* ---------- sections ---------- */
-section{padding:64px 0}
-section h2{font-family:var(--cond);font-weight:700;font-size:clamp(30px,4.5vw,42px);letter-spacing:1px;margin:0 0 8px}
-.kicker{color:var(--accent);font:600 12px var(--font);letter-spacing:2.5px;text-transform:uppercase}
-.lead{color:var(--muted);max-width:680px;line-height:1.7;font-size:15.5px;font-weight:300}
-.lead b{color:var(--text);font-weight:600}
+.section{padding:74px 0;border-top:1px solid var(--line)}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:30px;flex-wrap:wrap;margin-bottom:34px}
+.kicker{display:block;font:500 10px var(--mono);letter-spacing:2.4px;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
+h2{font-weight:600;font-size:clamp(28px,3.8vw,42px);letter-spacing:-1.6px;line-height:1.08;margin:0}
+.sec-head p{max-width:430px;margin:0;color:var(--muted);font-size:14px;line-height:1.7;font-weight:300}
 
-/* project */
-.proj{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:start;margin-top:26px}
-.proj .txt p{color:var(--muted);line-height:1.75;font-size:15.5px;font-weight:300;margin:0 0 16px}
-.proj .txt p b{color:var(--text);font-weight:600}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
-.card h3{margin:0 0 14px;font-size:15px;letter-spacing:1px;color:var(--text)}
-.card ul{margin:0;padding:0;list-style:none}
-.card li{display:flex;gap:10px;align-items:baseline;padding:7px 0;color:var(--muted);font-size:14px;line-height:1.5;border-bottom:1px dashed #1a2334}
-.card li:last-child{border:0}
-.card li::before{content:"◆";font-size:9px;color:var(--accent);flex:0 0 auto;transform:translateY(-1px)}
+/* galerie */
+.gallery{display:grid;grid-template-columns:1.35fr .65fr;grid-template-rows:repeat(2,1fr);gap:14px;min-height:430px}
+.shot{position:relative;margin:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#080e14;min-height:0}
+.shot.big{grid-row:1/3}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s ease,filter .3s}
+.shot:hover img{transform:scale(1.025);filter:brightness(1.06)}
+.shot figcaption{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:8px;background:rgba(5,9,13,.82);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:500 10.5px var(--mono);letter-spacing:.4px;color:var(--text);backdrop-filter:blur(6px)}
+.shot figcaption::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--dot,var(--accent));box-shadow:0 0 8px var(--dot,var(--accent))}
+.shot.orange{--dot:#ff9f0a}.shot.blue{--dot:#0a84ff}
 
-/* aperçu */
-.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:26px}
-.shot{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#0b0b0b;box-shadow:0 18px 44px -30px #000;transition:transform .2s,border-color .2s}
-.shot:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
-.shot img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
-.shot .lb{position:absolute;left:10px;bottom:10px;background:#05070bd9;border:1px solid var(--line);border-radius:8px;padding:5px 10px;font:600 11px var(--font);color:var(--text);letter-spacing:.4px}
+/* fonctionnalités */
+.features{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;border-top:1px solid var(--line)}
+.frow{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:24px 0;border-bottom:1px solid var(--line);position:relative}
+.frow .num{font:500 10.5px var(--mono);letter-spacing:.5px;color:var(--accent);padding-top:4px}
+.frow h3{margin:0 0 7px;font-size:15.5px;font-weight:600;letter-spacing:-.2px}
+.frow p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65;font-weight:300}
+.frow:hover h3{color:var(--accent)}
+.frow h3{transition:color .15s}
 
-/* features */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:30px}
-.f{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;transition:border-color .2s,transform .2s,box-shadow .2s;position:relative;overflow:hidden}
-.f::after{content:"";position:absolute;inset:0;background:radial-gradient(circle 120px at 85% -10%,var(--glow2),transparent);opacity:0;transition:opacity .25s}
-.f:hover{border-color:#33415a;transform:translateY(-3px);box-shadow:0 14px 34px -18px #000}
-.f:hover::after{opacity:1}
-.f .ic{width:42px;height:42px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
-.f .ic svg{width:21px;height:21px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.f h3{margin:0 0 8px;font-size:16px;font-weight:600}
-.f p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65;font-weight:300}
+/* technique */
+.split{display:grid;grid-template-columns:.9fr 1.1fr;gap:44px;align-items:start}
+.split p{color:var(--muted);font-size:14.5px;line-height:1.75;font-weight:300;margin:0 0 14px}
+.split p b{color:var(--text);font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:7px;font:500 10px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(92,225,160,.3);background:rgba(92,225,160,.06);border-radius:999px;padding:5px 10px;margin-top:4px}
+.spec{background:#070d13;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.spec-row{display:flex;justify-content:space-between;gap:18px;padding:13px 18px;border-bottom:1px solid #111d27;font:400 11.5px var(--mono);color:var(--muted)}
+.spec-row:last-child{border:0}
+.spec-row b{color:var(--text);font-weight:500;text-align:right}
+.spec-row .green{color:var(--accent)}
 
 /* installation */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
-.step{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 22px 22px}
-.step .num{position:absolute;top:-14px;left:20px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font:700 14px var(--font);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px -4px var(--glow)}
-.step h3{margin:8px 0 8px;font-size:15.5px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:8px}
+.step{padding-top:22px;border-top:1px solid var(--line2)}
+.step .n{font:600 38px/1 var(--font);letter-spacing:-1px;color:transparent;-webkit-text-stroke:1px #2c4353;display:block;margin-bottom:12px}
+.step h3{margin:0 0 8px;font-size:15.5px;font-weight:600}
 .step p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65;font-weight:300}
-.step p b{color:var(--text);font-weight:600}
 .step a{text-decoration:underline;text-underline-offset:3px}
-.code{margin-top:22px;background:#080d16;border:1px solid var(--line);border-radius:14px;padding:16px 18px;overflow:auto}
-.code pre{margin:0;font:13px/1.8 "Cascadia Code",Consolas,monospace;color:#c9d4e8}
-.code .c{color:#5f6f88}
-.tip{display:flex;gap:10px;align-items:flex-start;margin-top:20px;border:1px dashed #2b3a55;background:#0b111ccc;border-radius:12px;padding:12px 16px;color:var(--muted);font-size:13px;line-height:1.6}
-.tip b{color:var(--text)}
+.term{margin-top:30px;background:#060b10;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.term-bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line);background:#081016}
+.term-bar i{width:9px;height:9px;border-radius:50%;background:#23323e}
+.term-bar i:first-child{background:#ff5f57}.term-bar i:nth-child(2){background:#febc2e}.term-bar i:nth-child(3){background:#28c840}
+.term-bar span{margin-left:8px;font:400 10px var(--mono);color:var(--dim);letter-spacing:.5px}
+.term pre{margin:0;padding:18px;overflow:auto;font:12px/1.9 var(--mono);color:#c9d6df}
+.term .c{color:#4f6472}
+.term .g{color:var(--accent)}
+.tip{display:flex;gap:11px;align-items:flex-start;margin-top:20px;border:1px dashed var(--line2);background:rgba(8,14,20,.6);border-radius:12px;padding:13px 16px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.tip b{color:var(--text);font-weight:500}
+.tip .bulb{color:var(--accent);font-size:15px;line-height:1.2}
+
+/* faq */
+.faq{border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 0;font-size:15.5px;font-weight:500;letter-spacing:-.2px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 21px/1 var(--mono);color:var(--accent);flex:0 0 auto;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:-4px 0 22px;color:var(--muted);font-size:14px;line-height:1.75;font-weight:300;max-width:820px}
+details p b{color:var(--text);font-weight:500}
 
 /* support */
-.support-card{margin-top:28px;display:flex;gap:24px;align-items:center;flex-wrap:wrap;padding:26px 28px}
-.support-card .tx{flex:1;min-width:240px}
-.support-card h3{margin:0 0 8px;font-size:18px}
-.support-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.65;font-weight:300}
-.dc svg{fill:currentColor;stroke:none}
-.vnote{color:var(--muted);font-size:12.5px;margin-top:16px}
+.support{
+  position:relative;overflow:hidden;margin-top:8px;border:1px solid var(--line);border-radius:24px;
+  padding:38px;display:flex;align-items:center;gap:30px;flex-wrap:wrap;
+  background:linear-gradient(115deg,rgba(92,225,160,.09),rgba(89,199,255,.06) 55%,transparent);
+}
+.support::after{content:"";position:absolute;right:-90px;top:-110px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(92,225,160,.16),transparent 70%);pointer-events:none}
+.support .tx{flex:1;min-width:260px;position:relative;z-index:1}
+.support h3{margin:0 0 9px;font-size:20px;font-weight:600;letter-spacing:-.5px}
+.support p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.7;font-weight:300;max-width:560px}
+.support .btn{position:relative;z-index:1}
+.support .sub{margin-top:12px;font:400 10.5px var(--mono);color:var(--dim)}
 
-/* ---------- effet scintillant du lien Discord ---------- */
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:70px;padding:28px 0 40px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;color:var(--dim);font:400 10.5px var(--mono);letter-spacing:.3px}
+footer a{color:var(--muted)}
+footer a:hover{color:var(--text)}
+
+/* ---------- lien Discord scintillant ---------- */
 .sparkle{position:relative;isolation:isolate;overflow:visible}
 .sparkle .shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
 .sparkle .shine::before{content:"";position:absolute;top:-40%;bottom:-40%;left:-25%;width:38%;
@@ -142,8 +238,7 @@ section h2{font-family:var(--cond);font-weight:700;font-size:clamp(30px,4.5vw,42
   transform:translateX(-260%) skewX(-18deg)}
 .sparkle:hover .shine::before{animation:shine .9s ease}
 .sparkle > svg,.sparkle > span:not(.shine){position:relative;z-index:1}
-.sparkle .st{position:absolute;width:11px;height:11px;pointer-events:none;opacity:0;color:#fff;z-index:2;
-  filter:drop-shadow(0 0 6px #7fd4ff)}
+.sparkle .st{position:absolute;width:11px;height:11px;pointer-events:none;opacity:0;color:#fff;z-index:2;filter:drop-shadow(0 0 6px #7fd4ff)}
 .sparkle .st svg{display:block;width:100%;height:100%;fill:currentColor}
 .sparkle .st.s1{top:-7px;left:6%}
 .sparkle .st.s2{top:-9px;right:16%;color:#8fd3ff}
@@ -158,210 +253,288 @@ section h2{font-family:var(--cond);font-weight:700;font-size:clamp(30px,4.5vw,42
 @media(prefers-reduced-motion:reduce){
   .sparkle:hover .shine::before{animation:none;opacity:0}
   .sparkle:hover .st{animation:none;opacity:.9;transform:none}
-  .badge .dot{animation:none}
+  .live i{animation:none}
 }
 
-/* footer */
-footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);font-size:12.5px}
-footer .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-footer a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
-footer a:hover{color:var(--text)}
-
-@media(max-width:820px){
-  .proj{grid-template-columns:1fr}
-  nav .links a{display:none}
-  nav .links .gh{display:inline-flex}
-  header{padding:64px 0 54px}
-  .steps{grid-template-columns:1fr}
-  .shots{grid-template-columns:1fr}
+/* ---------- responsive ---------- */
+@media(max-width:960px){
+  .hero{grid-template-columns:1fr;gap:44px;padding-top:48px}
+  .hero p{max-width:640px}
+  .demo{max-width:520px}
+  .split{grid-template-columns:1fr;gap:26px}
+  .navlinks a{display:none}
+  .navlinks .ver{display:inline-block}
+}
+@media(max-width:760px){
+  .features{grid-template-columns:1fr}
+  .gallery{grid-template-columns:1fr;grid-template-rows:none;min-height:0}
+  .shot.big{grid-row:auto}
+  .shot{aspect-ratio:16/10}
+  .steps{grid-template-columns:1fr;gap:20px}
+  .sec-head{flex-direction:column;align-items:flex-start;gap:12px}
+  .support{padding:28px 24px}
 }
 @media(max-width:560px){
-  .stats{gap:8px}.stat{min-width:100px;padding:10px 14px}
-  .btn{padding:12px 18px;font-size:13.5px}
-  .support-card{padding:22px 20px}
+  .navbar{gap:12px;padding:8px 10px 8px 12px}
+  .logo{font-size:11.5px}
+  .logo .mark{width:27px;height:27px}
+  .ver{font-size:9px;padding:4px 8px}
+  h1{letter-spacing:-1.8px}
+  .btn{padding:11px 15px;font-size:12.5px}
+  .meta{gap:8px 14px;font-size:9.5px}
+  .demo{padding:12px;border-radius:18px}
 }
 </style>
 </head>
 <body>
 
 <nav>
-  <div class="wrap">
+  <div class="navbar">
     <a class="logo" href="#top">
-      <svg class="bat" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="4" y="9" width="19" height="14" rx="4"/>
-        <rect x="24" y="13" width="4" height="6" rx="1.5" class="fill"/>
-        <rect x="7.5" y="12.5" width="9" height="7" rx="1.5" class="fill"/>
-      </svg>
-      WIDGET PS5 <small>by KROSOVO</small>
+      <span class="mark">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="4" y="9" width="19" height="14" rx="4"/>
+          <rect x="24" y="13" width="4" height="6" rx="1.5" class="fill"/>
+          <rect x="7.5" y="12.5" width="9" height="7" rx="1.5" class="fill"/>
+        </svg>
+      </span>
+      <span>WIDGET PS5<small>by KROSOVO</small></span>
     </a>
-    <div class="links">
+    <div class="navlinks">
       <a href="#apercu">Aperçu</a>
-      <a href="#projet">Le projet</a>
-      <a href="#fonctionnalites">Fonctionnalités</a>
+      <a href="#fonctionnalites">Fonctions</a>
+      <a href="#technique">Technique</a>
       <a href="#installation">Installation</a>
-      <a href="#support">Support</a>
-      <a class="gh" href="https://github.com/KROSOVO/widget-batterie-ps5" target="_blank" rel="noopener">GitHub ↗</a>
+      <a href="#faq">FAQ</a>
+      <span class="ver">v1.0.0</span>
     </div>
   </div>
 </nav>
 
-<header id="top">
-  <div class="wrap">
-    <span class="badge"><span class="dot"></span>Windows 10 / 11 · sans dépendance</span>
-    <h1>WIDGET <span class="ac">BATTERIE PS5</span></h1>
-    <p class="tagline">Le niveau de votre manette <b>DualSense</b> ou <b>DualSense Edge</b> toujours à portée d'œil : une petite fenêtre flottante, en USB ou en Bluetooth, qui se fait oublier jusqu'au moment où on en a besoin.</p>
-    <div class="cta">
-      <a class="btn p" href="https://github.com/KROSOVO/widget-batterie-ps5/archive/refs/heads/main.zip">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-        Télécharger
-      </a>
-      <a class="btn g" href="https://github.com/KROSOVO/widget-batterie-ps5" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .3.21.66.8.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg>
-        Voir sur GitHub
-      </a>
-      <a class="btn o sparkle" href="https://discord.com/users/809470888101543977" target="_blank" rel="noopener">
-        <span class="shine" aria-hidden="true"></span>
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.93-1.51 13.78 13.78 0 0 0-.64 1.28 18.27 18.27 0 0 0-5.5 0 12.64 12.64 0 0 0-.64-1.28h-.05A19.74 19.74 0 0 0 3.64 4.4 20.34 20.34 0 0 0 .1 18.06a19.9 19.9 0 0 0 6.07 3.03 14.55 14.55 0 0 0 1.3-2.1 12.9 12.9 0 0 1-2.05-.98c.17-.12.34-.25.5-.38a14.2 14.2 0 0 0 12.16 0c.17.13.33.26.5.38a12.94 12.94 0 0 1-2.05.98 14.4 14.4 0 0 0 1.3 2.1 19.84 19.84 0 0 0 6.07-3.03 20.29 20.29 0 0 0-3.58-13.69ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42s.95-2.43 2.16-2.43 2.18 1.09 2.16 2.43c0 1.34-.95 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42s.95-2.43 2.16-2.43 2.18 1.09 2.16 2.43c0 1.33-.96 2.42-2.16 2.42Z"/></svg>
-        <span>Un souci ? Discord</span>
-        <i class="st s1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></i>
-        <i class="st s2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></i>
-        <i class="st s3" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></i>
-        <i class="st s4" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></i>
-      </a>
+<header class="wrap" id="top">
+  <div class="hero">
+    <div>
+      <span class="eyebrow">Widget Windows · USB &amp; Bluetooth</span>
+      <h1>La batterie<br>de ta <span class="hl">DualSense</span>,<br>en un regard.</h1>
+      <p>Une petite fenêtre flottante qui suit le niveau de ta manette PS5 en temps réel. Elle apparaît quand tu allumes la manette, se fait discrète, et ne demande <b>aucune dépendance</b> : juste Python et Windows.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/KROSOVO/widget-batterie-ps5/releases/latest">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          Télécharger
+        </a>
+        <a class="btn ghost" href="https://github.com/KROSOVO/widget-batterie-ps5" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.55v-2.1c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.41.36.78 1.06.78 2.14v3.17c0 .3.21.66.8.55A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg>
+          GitHub
+        </a>
+        <a class="btn quiet sparkle" href="https://discord.com/users/809470888101543977" target="_blank" rel="noopener">
+          <span class="shine" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.93-1.51 13.78 13.78 0 0 0-.64 1.28 18.27 18.27 0 0 0-5.5 0 12.64 12.64 0 0 0-.64-1.28h-.05A19.74 19.74 0 0 0 3.64 4.4 20.34 20.34 0 0 0 .1 18.06a19.9 19.9 0 0 0 6.07 3.03 14.55 14.55 0 0 0 1.3-2.1 12.9 12.9 0 0 1-2.05-.98c.17-.12.34-.25.5-.38a14.2 14.2 0 0 0 12.16 0c.17.13.33.26.5.38a12.94 12.94 0 0 1-2.05.98 14.4 14.4 0 0 0 1.3 2.1 19.84 19.84 0 0 0 6.07-3.03 20.29 20.29 0 0 0-3.58-13.69ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42s.95-2.43 2.16-2.43 2.18 1.09 2.16 2.43c0 1.34-.95 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42s.95-2.43 2.16-2.43 2.18 1.09 2.16 2.43c0 1.33-.96 2.42-2.16 2.42Z"/></svg>
+          Discord
+          <i class="st s1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></i>
+          <i class="st s2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></i>
+          <i class="st s3" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></i>
+          <i class="st s4" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></i>
+        </a>
+      </div>
+      <div class="meta">
+        <span class="on"><i></i>v1.0.0</span>
+        <span><i></i>Python 3.8+</span>
+        <span><i></i>0 dépendance</span>
+        <span><i></i>MIT</span>
+      </div>
     </div>
-    <div class="stats">
-      <div class="stat"><b>0</b><span>dépendance</span></div>
-      <div class="stat"><b>USB / BT</b><span>connexion</span></div>
-      <div class="stat"><b>3 s</b><span>masquage auto</span></div>
-      <div class="stat"><b>MIT</b><span>licence</span></div>
+
+    <div class="demo" aria-label="Aperçu interactif du widget batterie">
+      <div class="demo-head">
+        <span>// aperçu batterie</span>
+        <span class="live"><i></i>interactif</span>
+      </div>
+
+      <div class="wd" id="wd" style="--lvl:75;--col:#30d158">
+        <div class="wd-title">Manette PS5</div>
+        <div class="wd-batt" aria-hidden="true">
+          <div class="wd-batt-in"><span class="wd-fill"></span></div>
+          <span class="wd-tip"></span>
+          <svg class="wd-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+        </div>
+        <div class="wd-pct" id="pct">75%</div>
+        <div class="wd-status" id="status">Sur batterie · Bluetooth</div>
+        <div class="wd-off">
+          <div class="wd-off-title">Non connectée</div>
+          <div class="wd-off-hint">Allume ta manette pour voir sa batterie</div>
+          <a class="wd-discord" href="https://discord.com/users/809470888101543977" target="_blank" rel="noopener">Un souci ?&nbsp; Mon Discord</a>
+        </div>
+      </div>
+
+      <div class="ctrl">
+        <div class="ctrl-top"><label for="level">Niveau</label><output id="levelOut" for="level">75 %</output></div>
+        <input id="level" type="range" min="0" max="100" step="5" value="75" style="--p:75%">
+        <div class="chips">
+          <label class="chip"><input type="checkbox" id="charging"> En charge</label>
+          <label class="chip"><input type="checkbox" id="connected" checked> Connectée</label>
+          <label class="chip"><select id="conn" aria-label="Type de connexion"><option>Bluetooth</option><option>USB</option></select></label>
+        </div>
+        <p class="demo-note">Fais glisser le curseur : couleurs, éclair de charge et état hors ligne sont ceux du <b>vrai widget</b>.</p>
+      </div>
     </div>
   </div>
 </header>
 
-<section id="apercu" style="padding-top:40px">
+<section class="section" id="apercu">
   <div class="wrap">
-    <div class="kicker">Aperçu</div>
-    <h2>Le widget en images</h2>
-    <p class="lead">Une carte compacte, lisible d'un coup d'œil : le niveau, l'état de charge et le type de connexion. La couleur change selon la batterie.</p>
-    <div class="shots">
-      <div class="shot">
+    <div class="sec-head">
+      <div>
+        <span class="kicker">01 / Aperçu</span>
+        <h2>Trois états, une seule fenêtre</h2>
+      </div>
+      <p>Une carte compacte qui tient dans un coin de l'écran. Le niveau, la couleur et le type de connexion se lisent instantanément.</p>
+    </div>
+    <div class="gallery">
+      <figure class="shot big">
         <img src="assets/apercu-connecte.svg" alt="Widget batterie PS5 à 82 %, sur batterie en Bluetooth" loading="lazy">
-        <span class="lb">82 % · Bluetooth</span>
+        <figcaption>82 % · Bluetooth</figcaption>
+      </figure>
+      <figure class="shot blue">
+        <img src="assets/apercu-charge.svg" alt="Widget batterie PS5 à 45 %, en charge en USB" loading="lazy">
+        <figcaption>En charge · USB</figcaption>
+      </figure>
+      <figure class="shot orange">
+        <img src="assets/apercu-hors-ligne.svg" alt="Widget batterie PS5 hors ligne avec le lien Discord" loading="lazy">
+        <figcaption>Hors ligne · Discord</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="fonctionnalites">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="kicker">02 / Fonctionnalités</span>
+        <h2>Pensé pour ne pas gêner</h2>
       </div>
-      <div class="shot">
-        <img src="assets/apercu-charge.svg" alt="Widget batterie PS5 à 45 %, en charge en USB avec un éclair" loading="lazy">
-        <span class="lb">En charge · USB</span>
+      <p>Pas de tableau de bord, pas de fenêtre principale : juste l'essentiel, au bon endroit, au bon moment.</p>
+    </div>
+    <div class="features">
+      <div class="frow"><span class="num">01</span><div><h3>Lecture HID directe</h3><p>Le niveau est lu dans les rapports de la manette, comme le pilote officiel. Aucun pilote tiers, aucune bibliothèque à installer.</p></div></div>
+      <div class="frow"><span class="num">02</span><div><h3>USB &amp; Bluetooth</h3><p>Détection automatique de la connexion. Le type de lien (USB ou Bluetooth) s'affiche sous le pourcentage.</p></div></div>
+      <div class="frow"><span class="num">03</span><div><h3>Couleurs immédiates</h3><p>Vert au-dessus de 50 %, orange entre 20 et 49 %, rouge en dessous. En charge : bleu et éclair. Pleine : verte.</p></div></div>
+      <div class="frow"><span class="num">04</span><div><h3>Apparition automatique</h3><p>Allume la manette, le widget arrive. Éteins-la, il disparaît après 3 secondes. L'option se désactive dans le menu.</p></div></div>
+      <div class="frow"><span class="num">05</span><div><h3>Icône de notification</h3><p>Clic gauche pour afficher ou masquer, clic droit pour le menu : taille, premier plan, masquage auto, démarrage avec Windows.</p></div></div>
+      <div class="frow"><span class="num">06</span><div><h3>Discrète et déplaçable</h3><p>Derrière les autres fenêtres par défaut, redimensionnable par le coin (poignée invisible), position mémorisée.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="technique">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <span class="kicker">03 / Sous le capot</span>
+        <h2 style="margin-bottom:18px">Un lecteur, pas un pilote</h2>
+        <p>Le widget ouvre le périphérique HID de la manette et <b>écoute</b> les rapports que Windows reçoit déjà. Il n'envoie aucune commande : pas de vibration, pas de LED, pas de changement de fréquence.</p>
+        <p>C'est ce qui lui permet de fonctionner sans dépendance, mais aussi de <b>ne pas peser sur la batterie</b> de la manette. Le détail des octets est dans le tableau ci-contre.</p>
+        <span class="pill">● lecture seule</span>
       </div>
-      <div class="shot">
-        <img src="assets/apercu-hors-ligne.svg" alt="Widget batterie PS5 hors ligne avec le lien Discord qui scintille" loading="lazy">
-        <span class="lb">Hors ligne · Discord</span>
+      <div class="spec" role="table" aria-label="Détails techniques de lecture">
+        <div class="spec-row" role="row"><span>Rapport USB</span><b>0x01 · octet 53</b></div>
+        <div class="spec-row" role="row"><span>Rapport Bluetooth</span><b>0x31 · octet 54</b></div>
+        <div class="spec-row" role="row"><span>Niveau</span><b>nibble bas · 0 → 10</b></div>
+        <div class="spec-row" role="row"><span>État</span><b>nibble haut · 0/1/2</b></div>
+        <div class="spec-row" role="row"><span>Dépendances</span><b class="green">0</b></div>
+        <div class="spec-row" role="row"><span>Licence</span><b>MIT</b></div>
       </div>
     </div>
   </div>
 </section>
 
-<section id="projet">
+<section class="section" id="installation">
   <div class="wrap">
-    <div class="kicker">Le projet</div>
-    <h2>Une fenêtre discrète, <span style="color:var(--accent)">zéro dépendance</span></h2>
-    <div class="proj">
-      <div class="txt">
-        <p><b>Widget batterie PS5</b> est un petit utilitaire Windows écrit en Python qui affiche le niveau de la manette <b>DualSense</b> ou <b>DualSense Edge</b> dans une fenêtre flottante. Il lit directement les rapports <b>HID</b> de la manette via l'API Windows : pas de pilote à installer, pas de bibliothèque externe, pas de compte à créer.</p>
-        <p>La fenêtre apparaît <b>automatiquement quand la manette s'allume</b> et se masque quelques secondes après son extinction. Elle reste <b>derrière les autres fenêtres</b> par défaut pour ne pas gêner, avec une option « toujours au premier plan » dans le menu. Une icône dans la zone de notification permet de la rappeler à tout moment.</p>
-        <p>Et si quelque chose ne va pas — manette non détectée, niveau incohérent — le widget propose directement le <b>profil Discord</b> de l'auteur : le lien <b>scintille au survol</b> et un clic ouvre la conversation. Le menu contient aussi une entrée « Aide / Discord ».</p>
+    <div class="sec-head">
+      <div>
+        <span class="kicker">04 / Installation</span>
+        <h2>Trois étapes, deux minutes</h2>
       </div>
-      <div class="card">
-        <h3>EN RÉSUMÉ</h3>
-        <ul>
-          <li>DualSense &amp; DualSense Edge</li>
-          <li>USB ou Bluetooth, détection automatique</li>
-          <li>Lecture HID native, aucune dépendance</li>
-          <li>Apparition / masquage automatiques</li>
-          <li>Icône de notification + démarrage avec Windows</li>
-          <li>Redimensionnable, position mémorisée</li>
-          <li>Gratuit et open source (MIT)</li>
-        </ul>
-      </div>
+      <p>Pas d'installateur ni de compilation : le widget est un script Python, fourni avec son lanceur Windows.</p>
     </div>
-  </div>
-</section>
-
-<section id="fonctionnalites" style="padding-top:24px">
-  <div class="wrap">
-    <div class="kicker">Fonctionnalités</div>
-    <h2>Tout ce qu'il faut, rien de superflu</h2>
-    <div class="grid">
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2.5"/><path d="M21 10v4"/><path d="M5 10v4"/></svg></div>
-        <h3>Lecture HID directe</h3>
-        <p>Le niveau est lu dans les rapports de la manette, comme le fait le pilote officiel. Aucun pilote tiers, aucune dépendance à installer.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></div>
-        <h3>USB &amp; Bluetooth</h3>
-        <p>La manette est détectée automatiquement, quelle que soit la connexion. Le type de lien s'affiche sous le niveau.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg></div>
-        <h3>Des couleurs parlantes</h3>
-        <p>Vert au-dessus de 50 %, orange entre 20 et 49 %, rouge en dessous. En charge : bleu et éclair. Batterie pleine : vert.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
-        <h3>Apparition automatique</h3>
-        <p>Allumez la manette : le widget s'affiche. Éteignez-la : il se masque après 3 secondes. L'option peut être désactivée.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H4z"/><path d="M8 20h8M12 16v4"/></svg></div>
-        <h3>Icône de notification</h3>
-        <p>Clic gauche pour afficher ou masquer, clic droit pour le menu complet : taille, premier plan, masquage auto, démarrage avec Windows.</p></div>
-      <div class="f"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 20V9l6-5 6 5v11"/><path d="M10 20v-6h4v6"/></svg></div>
-        <h3>Discret et personnalisable</h3>
-        <p>Derrière les autres fenêtres par défaut, redimensionnable par le coin (poignée invisible), position mémorisée entre deux lancements.</p></div>
-    </div>
-  </div>
-</section>
-
-<section id="installation">
-  <div class="wrap">
-    <div class="kicker">Installation</div>
-    <h2>Trois étapes, deux minutes</h2>
-    <p class="lead">Pas d'installateur, pas de paquet à compiler : le widget est un simple script Python fourni avec son lanceur.</p>
     <div class="steps">
       <div class="step">
-        <span class="num">1</span>
+        <span class="n">01</span>
         <h3>Installer Python</h3>
-        <p>Python <b>3.8 ou plus</b> depuis <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">python.org</a>. Cochez <b>« Add python.exe to PATH »</b> pendant l'installation.</p>
+        <p>Python <b>3.8+</b> depuis <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener">python.org</a>. Coche « Add python.exe to PATH » pendant l'installation.</p>
       </div>
       <div class="step">
-        <span class="num">2</span>
-        <h3>Télécharger le widget</h3>
-        <p>Récupérez le <a href="https://github.com/KROSOVO/widget-batterie-ps5/archive/refs/heads/main.zip">dossier ZIP</a> depuis GitHub, puis extrayez-le où vous voulez.</p>
+        <span class="n">02</span>
+        <h3>Télécharger la release</h3>
+        <p>Récupère le ZIP de la <a href="https://github.com/KROSOVO/widget-batterie-ps5/releases/latest">dernière release</a>, puis extrais-le où tu veux.</p>
       </div>
       <div class="step">
-        <span class="num">3</span>
+        <span class="n">03</span>
         <h3>Lancer</h3>
-        <p>Double-cliquez sur <b>lancer-widget-ps5.bat</b>. Ou, dans un terminal : <b>py widget_batterie_ps5.py</b>.</p>
+        <p>Double-clique sur <b>lancer-widget-ps5.bat</b>, ou lance <b>py widget_batterie_ps5.py</b> dans un terminal.</p>
       </div>
     </div>
-    <div class="code">
+    <div class="term">
+      <div class="term-bar"><i></i><i></i><i></i><span>PowerShell — widget-batterie-ps5</span></div>
       <pre><span class="c"># test rapide, sans ouvrir la fenêtre</span>
-py widget_batterie_ps5.py --once
+<span class="g">py</span> widget_batterie_ps5.py --once
 
 <span class="c"># liste les périphériques Sony détectés</span>
-py widget_batterie_ps5.py --list</pre>
+<span class="g">py</span> widget_batterie_ps5.py --list</pre>
     </div>
     <div class="tip">
-      <span>💡</span>
-      <span><b>Astuce :</b> la poignée de redimensionnement est volontairement invisible — attrapez simplement le <b>coin inférieur droit</b> de la fenêtre pour l'agrandir ou la réduire.</span>
+      <span class="bulb">✦</span>
+      <span><b>Astuce :</b> la poignée de redimensionnement est invisible. Attrape simplement le <b>coin inférieur droit</b> de la fenêtre pour l'agrandir ou la réduire.</span>
     </div>
   </div>
 </section>
 
-<section id="support" class="support" style="padding-top:24px">
+<section class="section" id="faq">
   <div class="wrap">
-    <div class="kicker">Support</div>
-    <h2>Un problème ? Une idée ?</h2>
-    <p class="lead">Ce projet évolue grâce aux retours : manette non reconnue, niveau étrange, suggestion d'option… Le plus simple est d'en parler directement sur Discord.</p>
-    <div class="card support-card">
-      <div class="tx">
-        <h3>Parler au développeur</h3>
-        <p>Le widget affiche aussi ce lien quand la manette n'est pas connectée : il suffit de cliquer dessus. Sinon, le bouton ci-contre ouvre directement le profil Discord.</p>
+    <div class="sec-head">
+      <div>
+        <span class="kicker">05 / Questions</span>
+        <h2>Les questions fréquentes</h2>
       </div>
-      <a class="btn p dc sparkle" href="https://discord.com/users/809470888101543977" target="_blank" rel="noopener">
+      <p>Tout ce qu'on nous demande avant de lancer le widget.</p>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>Est-ce que ça gaspille la batterie de la manette ?</summary>
+        <p><b>Non, de façon négligeable.</b> Le widget ne fait qu'écouter les rapports HID que la manette envoie déjà en continu à Windows. Il n'envoie aucune commande : pas de vibration, pas de LED, pas de requête spéciale, pas de changement de fréquence. La manette se comporte exactement comme si elle était simplement connectée à l'ordinateur.</p>
+      </details>
+      <details>
+        <summary>Pourquoi le niveau saute de 10 % en 10 % ?</summary>
+        <p>La manette ne transmet pas un pourcentage fin, mais un palier de <b>0 à 10</b>. Le widget affiche le milieu de chaque plage pour rester cohérent : palier 0 → <b>5 %</b>, palier 1 → <b>15 %</b>, et ainsi de suite jusqu'à <b>100 %</b>. C'est le même fonctionnement que le pilote Linux officiel.</p>
+      </details>
+      <details>
+        <summary>Ça fonctionne en USB et en Bluetooth ?</summary>
+        <p>Oui. Le widget lit le rapport <b>0x01</b> en USB et le rapport <b>0x31</b> en Bluetooth, puis affiche automatiquement le type de connexion détecté. Les deux modèles DualSense et DualSense Edge sont pris en charge.</p>
+      </details>
+      <details>
+        <summary>Que se passe-t-il si la manette n'est pas détectée ?</summary>
+        <p>Le widget affiche « Non connectée » et propose le lien <b>« Un souci ? Mon Discord »</b>. Le lien scintille au survol et ouvre directement le profil Discord. Le menu (clic droit) contient aussi une entrée <b>Aide / Discord</b>.</p>
+      </details>
+      <details>
+        <summary>Où trouver les mises à jour ?</summary>
+        <p>Les versions sont publiées dans les <a href="https://github.com/KROSOVO/widget-batterie-ps5/releases">releases GitHub</a>. La page d'accueil pointe toujours vers la dernière version ; le code source reste disponible dans le dépôt.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="support" style="border-top:0;padding-top:10px">
+  <div class="wrap">
+    <div class="support">
+      <div class="tx">
+        <span class="kicker">06 / Support</span>
+        <h3>Un problème, une idée ?</h3>
+        <p>Manette non reconnue, niveau étrange, envie d'une option : le plus simple est d'en parler directement sur Discord. Le widget affiche aussi ce lien quand la manette n'est pas connectée.</p>
+        <div class="sub">Support communautaire · français / anglais</div>
+      </div>
+      <a class="btn primary sparkle" href="https://discord.com/users/809470888101543977" target="_blank" rel="noopener">
         <span class="shine" aria-hidden="true"></span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.93-1.51 13.78 13.78 0 0 0-.64 1.28 18.27 18.27 0 0 0-5.5 0 12.64 12.64 0 0 0-.64-1.28h-.05A19.74 19.74 0 0 0 3.64 4.4 20.34 20.34 0 0 0 .1 18.06a19.9 19.9 0 0 0 6.07 3.03 14.55 14.55 0 0 0 1.3-2.1 12.9 12.9 0 0 1-2.05-.98c.17-.12.34-.25.5-.38a14.2 14.2 0 0 0 12.16 0c.17.13.33.26.5.38a12.94 12.94 0 0 1-2.05.98 14.4 14.4 0 0 0 1.3 2.1 19.84 19.84 0 0 0 6.07-3.03 20.29 20.29 0 0 0-3.58-13.69ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42s.95-2.43 2.16-2.43 2.18 1.09 2.16 2.43c0 1.34-.95 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42s.95-2.43 2.16-2.43 2.18 1.09 2.16 2.43c0 1.33-.96 2.42-2.16 2.42Z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.93-1.51 13.78 13.78 0 0 0-.64 1.28 18.27 18.27 0 0 0-5.5 0 12.64 12.64 0 0 0-.64-1.28h-.05A19.74 19.74 0 0 0 3.64 4.4 20.34 20.34 0 0 0 .1 18.06a19.9 19.9 0 0 0 6.07 3.03 14.55 14.55 0 0 0 1.3-2.1 12.9 12.9 0 0 1-2.05-.98c.17-.12.34-.25.5-.38a14.2 14.2 0 0 0 12.16 0c.17.13.33.26.5.38a12.94 12.94 0 0 1-2.05.98 14.4 14.4 0 0 0 1.3 2.1 19.84 19.84 0 0 0 6.07-3.03 20.29 20.29 0 0 0-3.58-13.69ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42s.95-2.43 2.16-2.43 2.18 1.09 2.16 2.43c0 1.34-.95 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42s.95-2.43 2.16-2.43 2.18 1.09 2.16 2.43c0 1.33-.96 2.42-2.16 2.42Z"/></svg>
         <span>Me contacter sur Discord</span>
         <i class="st s1" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></i>
         <i class="st s2" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></i>
@@ -369,16 +542,62 @@ py widget_batterie_ps5.py --list</pre>
         <i class="st s4" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></i>
       </a>
     </div>
-    <p class="vnote">Le bouton scintille au survol — comme le lien Discord dans le widget.</p>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <span>Widget batterie PS5 — projet personnel de KROSOVO, non affilié à Sony.</span>
-    <span><a href="https://github.com/KROSOVO/widget-batterie-ps5" target="_blank" rel="noopener">GitHub</a> · <a href="https://discord.com/users/809470888101543977" target="_blank" rel="noopener">Discord</a> · <a href="https://github.com/KROSOVO/widget-batterie-ps5/blob/main/LICENSE" target="_blank" rel="noopener">Licence MIT</a></span>
+    <span>WIDGET BATTERIE PS5 · v1.0.0 · projet personnel de KROSOVO, non affilié à Sony.</span>
+    <span><a href="https://github.com/KROSOVO/widget-batterie-ps5">GitHub</a> · <a href="https://github.com/KROSOVO/widget-batterie-ps5/releases">Releases</a> · <a href="https://discord.com/users/809470888101543977">Discord</a> · <a href="https://github.com/KROSOVO/widget-batterie-ps5/blob/main/LICENSE">MIT</a></span>
   </div>
 </footer>
 
+<script>
+(function(){
+  const wd = document.getElementById('wd');
+  const range = document.getElementById('level');
+  const out = document.getElementById('levelOut');
+  const pct = document.getElementById('pct');
+  const status = document.getElementById('status');
+  const charging = document.getElementById('charging');
+  const connected = document.getElementById('connected');
+  const conn = document.getElementById('conn');
+
+  function render(){
+    const v = Number(range.value);
+    const on = connected.checked;
+    const charge = charging.checked && on;
+
+    out.textContent = v + ' %';
+    pct.textContent = v + '%';
+    range.style.setProperty('--p', v + '%');
+    wd.style.setProperty('--lvl', v);
+    wd.classList.toggle('offline', !on);
+    wd.classList.toggle('charging', charge);
+
+    let color;
+    if (!on) color = '#5a6270';
+    else if (charge) color = '#0a84ff';
+    else if (v >= 50) color = '#30d158';
+    else if (v >= 20) color = '#ff9f0a';
+    else color = '#ff453a';
+    wd.style.setProperty('--col', color);
+    document.querySelector('.demo').style.setProperty('--sc', color);
+
+    let label = charge ? 'En charge' : (v >= 100 ? 'Chargée' : 'Sur batterie');
+    status.textContent = label + ' · ' + conn.value;
+
+    range.disabled = !on;
+    charging.disabled = !on;
+    conn.disabled = !on;
+  }
+
+  range.addEventListener('input', render);
+  charging.addEventListener('change', render);
+  connected.addEventListener('change', render);
+  conn.addEventListener('change', render);
+  render();
+})();
+</script>
 </body>
 </html>
