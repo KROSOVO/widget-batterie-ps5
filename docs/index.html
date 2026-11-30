@@ -602,7 +602,7 @@ footer a:hover{color:var(--text)}
     { vendorId: 0x054c, productId: 0x0ce6 }, // DualSense
     { vendorId: 0x054c, productId: 0x0df2 }, // DualSense Edge
   ];
-  let hidDevice = null;
+  let hidDevices = [];
   let live = false;
   let liveLevel = null;
   let liveStatus = null;
@@ -737,10 +737,21 @@ footer a:hover{color:var(--text)}
         showMsg('Aucune manette choisie.', '');
         return;
       }
-      hidDevice = devices[0];
-      if (!hidDevice.opened) await hidDevice.open();
-      hidDevice.addEventListener('inputreport', onInputReport);
-      hidDevice.addEventListener('disconnect', onHidDisconnect);
+      // Chrome peut exposer plusieurs interfaces HID pour la même manette :
+      // on les ouvre toutes et on garde celle qui envoie des rapports.
+      let opened = 0;
+      for (const d of devices) {
+        try {
+          if (!d.opened) await d.open();
+          d.addEventListener('inputreport', onInputReport);
+          d.addEventListener('disconnect', onHidDisconnect);
+          hidDevices.push(d);
+          opened++;
+        } catch (e) { /* interface non accessible, on tente la suivante */ }
+      }
+      if (!opened) {
+        throw new Error('aucune interface HID accessible');
+      }
       setLiveUI(true);
       setTimeout(function(){
         if (live && liveLevel === null) {
@@ -756,13 +767,14 @@ footer a:hover{color:var(--text)}
   }
 
   async function disconnect(silent){
-    if (hidDevice) {
-      hidDevice.removeEventListener('inputreport', onInputReport);
-      hidDevice.removeEventListener('disconnect', onHidDisconnect);
-      try { if (hidDevice.opened) await hidDevice.close(); } catch (e) {}
+    const devices = hidDevices;
+    hidDevices = [];
+    for (const d of devices) {
+      d.removeEventListener('inputreport', onInputReport);
+      d.removeEventListener('disconnect', onHidDisconnect);
+      try { if (d.opened) await d.close(); } catch (e) {}
     }
     const wasLive = live;
-    hidDevice = null;
     liveLevel = null;
     liveStatus = null;
     liveConn = '';
