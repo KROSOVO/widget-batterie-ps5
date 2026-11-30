@@ -321,7 +321,7 @@ footer a:hover{color:var(--text)}
       <a href="#technique">Technique</a>
       <a href="#installation">Installation</a>
       <a href="#faq">FAQ</a>
-      <span class="ver">v1.1.0</span>
+      <span class="ver">v1.1.1</span>
     </div>
   </div>
 </nav>
@@ -352,7 +352,7 @@ footer a:hover{color:var(--text)}
         </a>
       </div>
       <div class="meta">
-        <span class="on"><i></i>v1.1.0</span>
+        <span class="on"><i></i>v1.1.1</span>
         <span><i></i>Python 3.8+</span>
         <span><i></i>0 dépendance</span>
         <span><i></i>Niveau à 1 % près</span>
@@ -462,7 +462,7 @@ footer a:hover{color:var(--text)}
       </div>
       <div class="spec" role="table" aria-label="Détails techniques de lecture">
         <div class="spec-row" role="row"><span>Rapport USB</span><b>0x01 · octet 53</b></div>
-        <div class="spec-row" role="row"><span>Rapport Bluetooth</span><b>0x31 · octet 54</b></div>
+        <div class="spec-row" role="row"><span>Rapport Bluetooth</span><b>0x31 ou 0x01 · octet 54</b></div>
         <div class="spec-row" role="row"><span>Niveau</span><b>nibble bas · 0 → 10</b></div>
         <div class="spec-row" role="row"><span>État</span><b>nibble haut · 0/1/2</b></div>
         <div class="spec-row" role="row"><span>Précision brute</span><b>11 paliers</b></div>
@@ -539,7 +539,7 @@ footer a:hover{color:var(--text)}
       </details>
       <details>
         <summary>Ça fonctionne en USB et en Bluetooth ?</summary>
-        <p>Oui. Le widget lit le rapport <b>0x01</b> en USB et le rapport <b>0x31</b> en Bluetooth, puis affiche automatiquement le type de connexion détecté. Les deux modèles DualSense et DualSense Edge sont pris en charge.</p>
+        <p>Oui. Le widget lit le rapport <b>0x01</b> en USB et le rapport étendu <b>0x31</b> en Bluetooth (certaines piles Windows le présentent avec l'ID <b>0x01</b>, la charge utile est identique), puis affiche automatiquement le type de connexion détecté. Les deux modèles DualSense et DualSense Edge sont pris en charge.</p>
       </details>
       <details>
         <summary>Que se passe-t-il si la manette n'est pas détectée ?</summary>
@@ -577,7 +577,7 @@ footer a:hover{color:var(--text)}
 
 <footer>
   <div class="wrap">
-    <span>WIDGET BATTERIE PS5 · v1.1.0 · projet personnel de KROSOVO, non affilié à Sony.</span>
+    <span>WIDGET BATTERIE PS5 · v1.1.1 · projet personnel de KROSOVO, non affilié à Sony.</span>
     <span><a href="https://github.com/KROSOVO/widget-batterie-ps5">GitHub</a> · <a href="https://github.com/KROSOVO/widget-batterie-ps5/releases">Releases</a> · <a href="https://discord.com/users/809470888101543977">Discord</a> · <a href="https://github.com/KROSOVO/widget-batterie-ps5/blob/main/LICENSE">MIT</a></span>
   </div>
 </footer>
@@ -654,9 +654,11 @@ footer a:hover{color:var(--text)}
 
   // --- décodage d'un rapport HID (mêmes offsets que le widget) ---
   function parseBattery(reportId, data){
+    if (reportId !== 0x01 && reportId !== 0x31) return null;
     let off, kind;
-    if (reportId === 0x01 && data.byteLength >= 53) { off = 52; kind = 'USB'; }
-    else if (reportId === 0x31 && data.byteLength >= 54) { off = 53; kind = 'Bluetooth'; }
+    // 63 octets utiles = USB ; 77 = Bluetooth étendu (ID 0x31 ou 0x01).
+    if (data.byteLength === 63) { off = 52; kind = 'USB'; }
+    else if (data.byteLength === 77) { off = 53; kind = 'Bluetooth'; }
     else return null;
     const b = data.getUint8(off);
     return { level: b & 0x0f, status: (b >> 4) & 0x0f, conn: kind };

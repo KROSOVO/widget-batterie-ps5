@@ -95,6 +95,9 @@ py widget_batterie_ps5.py --list   # liste les périphériques Sony détectés
 - **« Non connectée »** : allume ta manette (touche PS). Si elle est en USB,
   débranche/rebranche-la. Le lien **« Un souci ? Mon Discord »** s'affiche
   alors sous le message : clique dessus pour ouvrir le profil Discord.
+- **« Non connectée » alors que la manette est allumée** : appuie sur un bouton
+  de la manette (elle doit émettre un rapport). Depuis la v1.1.1, les rapports
+  Bluetooth présentés avec l'ID `0x01` (au lieu de `0x31`) sont aussi reconnus.
 - **Fenêtre introuvable** : elle est peut-être masquée — clique sur l'icône
   dans la barre des tâches, ou relance le `.bat`.
 - **Rien ne s'affiche** : lance `py widget_batterie_ps5.py` dans un terminal

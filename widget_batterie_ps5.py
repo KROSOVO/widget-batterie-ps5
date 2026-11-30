@@ -278,16 +278,16 @@ def parse_report(data):
 
     `level` va de 0 à 10 : la manette ne transmet que 11 paliers de 10 %,
     il n'existe pas de valeur plus fine dans le rapport HID.
+
+    Les longueurs sont fiables : 64 octets = USB, 78 octets = Bluetooth
+    étendu. Selon la pile Windows, le rapport Bluetooth arrive avec l'ID
+    0x31 (référence) ou 0x01 (même charge utile) : on accepte les deux.
     """
     n = len(data)
-    if n < 2:
-        return None
-
-    report_id = data[0]
-    if report_id == 0x01 and n == 64:      # USB
+    if n == 64:                            # USB
         offset = 53
         conn = "USB"
-    elif report_id == 0x31 and n == 78:    # Bluetooth (rapport étendu)
+    elif n == 78:                          # Bluetooth (rapport étendu)
         offset = 54
         conn = "Bluetooth"
     else:
