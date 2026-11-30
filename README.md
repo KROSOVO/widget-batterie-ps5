@@ -6,7 +6,7 @@ ou **DualSense Edge** (PS5), en USB ou en Bluetooth.
 Aucune dépendance à installer : ça utilise uniquement Python + tkinter + l'API
 Windows (lecture des rapports HID de la manette).
 
-🌐 [**Page du projet**](https://krosovo.github.io/widget-batterie-ps5/) — présentation, aperçu et support.
+🌐 [**Page du projet**](https://krosovo.github.io/widget-batterie-ps5/) — présentation, aperçu interactif (tu peux y connecter ta manette pour lire son niveau) et support.
 
 💬 [**Discord**](https://discord.com/users/809470888101543977) — support, signalement de bugs et suggestions.
 
@@ -15,6 +15,10 @@ Windows (lecture des rapports HID de la manette).
 ## 📸 Aperçu
 
 ![Widget batterie PS5](docs/assets/apercu-connecte.svg)
+
+Sur la [page du projet](https://krosovo.github.io/widget-batterie-ps5/), l'aperçu
+permet aussi de **connecter une vraie manette** (Chrome ou Edge, via WebHID) et
+d'afficher son niveau en direct, sans rien installer.
 
 ## ⚙️ Prérequis
 
@@ -44,6 +48,7 @@ Windows (lecture des rapports HID de la manette).
 |---|---|
 | Toujours au premier plan | Passe la fenêtre au-dessus des autres (sinon elle reste derrière) |
 | Taille → Petit / Moyen / Grand | Tailles prédéfinies |
+| Estimation à 1 % (≈) | Lisse l'affichage entre deux paliers ; à décocher pour revenir aux paliers bruts |
 | Masquer quand la manette s'éteint | Masque la fenêtre 3 s après extinction de la manette |
 | Démarrer avec Windows | Lance le widget automatiquement à l'ouverture de session |
 | Aide / Discord | Ouvre le profil Discord (support) |
@@ -72,8 +77,11 @@ Windows (lecture des rapports HID de la manette).
 | Chargée | vert + « Chargée » |
 | Manette éteinte | « Non connectée » |
 
-*La batterie est affichée au milieu de sa plage réelle : le niveau `0`
-(= 0–9 %) s'affiche donc **5 %**, le niveau `10` (= 100 %) s'affiche 100 %.*
+*La manette ne transmet que **11 paliers** (0 à 10) : un « vrai » 1 % n'est pas
+mesurable. Le widget affiche le milieu de la plage (palier `0` → **5 %**,
+palier `1` → **15 %**, …) puis **estime** la valeur à 1 % près entre deux
+paliers, marquée d'un `≈`. L'option « Estimation à 1 % » du menu (clic droit)
+permet de revenir aux paliers bruts.*
 
 ## 🛠️ Diagnostic (optionnel)
 

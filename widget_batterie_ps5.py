@@ -274,7 +274,11 @@ def find_dualsense():
 # Lecture et décodage de la batterie
 # ---------------------------------------------------------------------------
 def parse_report(data):
-    """Décode un rapport d'entrée HID. Renvoie (percent, status, connection) ou None."""
+    """Décode un rapport d'entrée HID. Renvoie (level, status, connection) ou None.
+
+    `level` va de 0 à 10 : la manette ne transmet que 11 paliers de 10 %,
+    il n'existe pas de valeur plus fine dans le rapport HID.
+    """
     n = len(data)
     if n < 2:
         return None
@@ -296,14 +300,18 @@ def parse_report(data):
     level = byte & 0x0F            # 0..10  (0 = 0-9 %, 10 = 100 %)
     status = (byte >> 4) & 0x0F    # 0=décharge, 1=charge, 2=pleine, ...
 
-    if status == 0x2:
-        percent = 100
-    else:
-        # Chaque unité = 10 % : on affiche le milieu de la plage
-        # (0 -> 5 %, 1 -> 15 %, ... 10 -> 100 %).
-        percent = min(level * 10 + 5, 100)
+    return level, status, conn
 
-    return percent, status, conn
+
+def level_to_percent(level, status):
+    """Convertit un palier 0..10 en pourcentage « milieu de plage ».
+
+    (0 -> 5 %, 1 -> 15 %, ... 10 -> 100 %). C'est la valeur exacte que
+    transmet la manette : le widget peut ensuite l'estimer à 1 % près.
+    """
+    if status == 0x2:
+        return 100
+    return min(level * 10 + 5, 100)
 
 
 def read_once(handle, timeout=4.0):
@@ -333,7 +341,8 @@ def read_once(handle, timeout=4.0):
                     break
             parsed = parse_report(bytes(buf[:nread.value]))
             if parsed:
-                return parsed
+                level, status, conn = parsed
+                return level_to_percent(level, status), status, conn
     finally:
         kernel32.CloseHandle(event)
     return None
@@ -371,8 +380,8 @@ def read_battery_loop(handle, state):
 
             parsed = parse_report(bytes(buf[:nread.value]))
             if parsed:
-                percent, status, conn = parsed
-                state.update(percent, status, conn)
+                level, status, conn = parsed
+                state.update(level, status, conn)
     finally:
         kernel32.CloseHandle(event)
 
@@ -387,27 +396,81 @@ class State:
         self.reconnect = False
         self.name = ""
         self.connected = False
-        self.percent = None
+        self.level = None          # palier brut 0..10 envoyé par la manette
+        self.percent = None        # milieu du palier (valeur « exacte »)
         self.status = None
         self.conn = ""
+        self.estimate = True       # affichage estimé à 1 % entre deux paliers
+        self._anchor = None        # point de départ de l'estimation
+        self._anchor_at = 0.0
+        self._level_at = 0.0       # instant du dernier changement de palier
+        self._level_span = DEFAULT_LEVEL_SECONDS
 
-    def update(self, percent, status, conn):
+    def update(self, level, status, conn):
+        """Reçoit un palier brut (0..10) et met à jour l'état partagé."""
+        now = time.monotonic()
         with self.lock:
             self.connected = True
-            self.percent = percent
             self.status = status
             self.conn = conn
+
+            if status == 0x2:                      # pleine
+                self.level = level
+                self.percent = 100
+                self._anchor = 100.0
+                self._anchor_at = now
+                self._level_at = now
+                return
+
+            if level != self.level:
+                # Durée réelle du palier précédent : elle sert à caler
+                # l'estimation sur le rythme de décharge de l'utilisateur.
+                if self.level is not None and level < self.level and self._level_at:
+                    span = now - self._level_at
+                    if 60.0 < span < 8 * 3600.0:
+                        self._level_span = 0.5 * self._level_span + 0.5 * span
+                self._level_at = now
+                self.level = level
+
+                lo = min(level * 10, 100)
+                hi = min(lo + 9, 100)
+                if self.percent is not None and level * 10 + 5 < self.percent:
+                    # On descend d'un palier : on repart du haut pour que
+                    # l'affichage reste continu (90 % -> 89 %).
+                    self._anchor = float(hi)
+                else:
+                    # Première lecture ou remontée : milieu du palier.
+                    self._anchor = float(min(level * 10 + 5, 100))
+                self._anchor_at = now
+
+            self.percent = min(level * 10 + 5, 100)
+
+    def _display_percent(self):
+        """Estime le niveau à 1 % près entre deux paliers (verrou déjà pris)."""
+        if self.percent is None:
+            return None
+        if not self.estimate or self.status != 0x0 or self.level is None:
+            return int(round(self.percent))
+
+        lo = min(self.level * 10, 100)
+        span = max(60.0, self._level_span)
+        frac = (time.monotonic() - self._anchor_at) / span
+        frac = max(0.0, min(1.0, frac))
+        value = self._anchor - frac * (self._anchor - lo)
+        return int(round(max(lo, min(self._anchor, value))))
 
     def set_disconnected(self):
         with self.lock:
             self.connected = False
+            self.level = None
             self.percent = None
             self.status = None
             self.conn = ""
 
     def snapshot(self):
         with self.lock:
-            return (self.connected, self.percent, self.status, self.conn, self.name)
+            return (self.connected, self._display_percent(),
+                    self.status, self.conn, self.name)
 
 
 def reader_thread(state):
@@ -725,6 +788,10 @@ MIN_W = 170
 MIN_H = 105
 GRIP = 18
 
+# Durée typique d'un palier de 10 % (manette tenue ~10 h). Sert uniquement
+# à lisser l'affichage entre deux paliers ; elle s'ajuste toute seule.
+DEFAULT_LEVEL_SECONDS = 3600.0
+
 # Profil Discord affiché en cas de souci (manette non détectée, erreur...).
 DISCORD_URL = "https://discord.com/users/809470888101543977"
 
@@ -867,6 +934,13 @@ class BatteryWidget:
         size_menu.add_command(label="Grand", command=lambda: self.set_size(320, 185))
         self.menu.add_cascade(label="Taille", menu=size_menu)
 
+        self.estimate_var = tk.IntVar(value=1)
+        self.menu.add_checkbutton(
+            label="Estimation à 1 %  (≈)",
+            variable=self.estimate_var, onvalue=1, offvalue=0,
+            command=self.toggle_estimate,
+        )
+
         self.autohide_var = tk.IntVar(value=1)
         self.menu.add_checkbutton(
             label="Masquer quand la manette s'éteint",
@@ -985,6 +1059,10 @@ class BatteryWidget:
 
     def toggle_autohide(self):
         self._auto_hide = bool(self.autohide_var.get())
+
+    def toggle_estimate(self):
+        self.state.estimate = bool(self.estimate_var.get())
+        self.draw()
 
     def toggle_autostart(self):
         autostart_set(bool(self.autostart_var.get()))
@@ -1117,7 +1195,12 @@ class BatteryWidget:
         if connected and percent is not None:
             color = self.color_for(percent, status)
             self.draw_battery(c, percent, status, color, sx, sy, s)
-            c.create_text(172 * sx, 78 * sy, text=f"{percent}%", anchor="center",
+            # La manette n'envoie que des paliers de 10 % : entre deux
+            # paliers, la valeur est une estimation (marquée « ≈ »).
+            approx = (bool(getattr(self.state, "estimate", False))
+                      and status == 0x0 and percent < 100)
+            value = f"≈{percent}%" if approx else f"{percent}%"
+            c.create_text(172 * sx, 78 * sy, text=value, anchor="center",
                           fill=color, font=self.f_big)
             c.create_text(130 * sx, 128 * sy, text=self.status_text(status, conn),
                           anchor="center", fill=STATUS_COLOR, font=self.f_small)

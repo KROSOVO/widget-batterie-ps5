@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Widget batterie PS5 by KROSOVO — le niveau de ta manette DualSense sur Windows, en USB ou Bluetooth, sans dépendance. Aperçu interactif et téléchargement.">
+<meta name="description" content="Widget batterie PS5 by KROSOVO — le niveau de ta manette DualSense sur Windows, à 1 % près, en USB ou Bluetooth. Aperçu interactif : connecte ta manette pour lire son niveau en direct.">
 <meta property="og:title" content="Widget batterie PS5 by KROSOVO">
-<meta property="og:description" content="Le niveau de ta manette DualSense toujours visible sur Windows. Aperçu interactif, USB & Bluetooth, zéro dépendance.">
+<meta property="og:description" content="Le niveau de ta manette DualSense sur Windows, à 1 % près. Aperçu interactif : branche ta manette et lis son vrai pourcentage dans le navigateur.">
 <meta property="og:url" content="https://krosovo.github.io/widget-batterie-ps5/">
 <meta name="theme-color" content="#05080c">
 <title>Widget batterie PS5 — by KROSOVO</title>
@@ -144,6 +144,21 @@ input[type=range]:disabled{opacity:.4;cursor:not-allowed}
 .chip select option{background:#0e1720;color:var(--text)}
 .demo-note{margin:11px 2px 0;font:400 10.5px/1.5 var(--mono);color:var(--dim)}
 .demo-note b{color:var(--muted);font-weight:500}
+
+/* connexion de la vraie manette (WebHID) */
+.hid-btn{width:100%;margin-top:12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid rgba(92,225,160,.32);background:rgba(92,225,160,.07);color:var(--accent);
+  border-radius:10px;padding:10px 14px;font:600 12px var(--font);letter-spacing:.2px;cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s,transform .15s}
+.hid-btn:hover{background:rgba(92,225,160,.13);border-color:var(--sc,var(--accent));transform:translateY(-1px)}
+.hid-btn:disabled{opacity:.55;cursor:progress;transform:none}
+.hid-btn.live{background:rgba(89,199,255,.09);border-color:rgba(89,199,255,.4);color:var(--accent2)}
+.hid-btn.live:hover{background:rgba(89,199,255,.15)}
+.hid-btn svg{width:15px;height:15px;flex:0 0 auto}
+.hid-msg{margin:9px 2px 0;font:400 10.5px/1.55 var(--mono);color:var(--dim)}
+.hid-msg[hidden]{display:none}
+.hid-msg.err{color:var(--warn)}
+.hid-msg.ok{color:var(--accent2)}
 
 /* ---------- sections ---------- */
 .section{padding:74px 0;border-top:1px solid var(--line)}
@@ -306,7 +321,7 @@ footer a:hover{color:var(--text)}
       <a href="#technique">Technique</a>
       <a href="#installation">Installation</a>
       <a href="#faq">FAQ</a>
-      <span class="ver">v1.0.0</span>
+      <span class="ver">v1.1.0</span>
     </div>
   </div>
 </nav>
@@ -316,7 +331,7 @@ footer a:hover{color:var(--text)}
     <div>
       <span class="eyebrow">Widget Windows · USB &amp; Bluetooth</span>
       <h1>La batterie<br>de ta <span class="hl">DualSense</span>,<br>en un regard.</h1>
-      <p>Une petite fenêtre flottante qui suit le niveau de ta manette PS5 en temps réel. Elle apparaît quand tu allumes la manette, se fait discrète, et ne demande <b>aucune dépendance</b> : juste Python et Windows.</p>
+      <p>Une petite fenêtre flottante qui suit le niveau de ta manette PS5 en temps réel, à <b>1 % près</b>. Elle apparaît quand tu allumes la manette, se fait discrète, et ne demande <b>aucune dépendance</b> : juste Python et Windows.</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/KROSOVO/widget-batterie-ps5/releases/latest">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
@@ -337,9 +352,10 @@ footer a:hover{color:var(--text)}
         </a>
       </div>
       <div class="meta">
-        <span class="on"><i></i>v1.0.0</span>
+        <span class="on"><i></i>v1.1.0</span>
         <span><i></i>Python 3.8+</span>
         <span><i></i>0 dépendance</span>
+        <span><i></i>Niveau à 1 % près</span>
         <span><i></i>MIT</span>
       </div>
     </div>
@@ -347,7 +363,7 @@ footer a:hover{color:var(--text)}
     <div class="demo" aria-label="Aperçu interactif du widget batterie">
       <div class="demo-head">
         <span>// aperçu batterie</span>
-        <span class="live"><i></i>interactif</span>
+        <span class="live" id="liveBadge"><i></i><span id="liveText">interactif</span></span>
       </div>
 
       <div class="wd" id="wd" style="--lvl:75;--col:#30d158">
@@ -368,13 +384,18 @@ footer a:hover{color:var(--text)}
 
       <div class="ctrl">
         <div class="ctrl-top"><label for="level">Niveau</label><output id="levelOut" for="level">75 %</output></div>
-        <input id="level" type="range" min="0" max="100" step="5" value="75" style="--p:75%">
+        <input id="level" type="range" min="0" max="100" step="1" value="75" style="--p:75%">
         <div class="chips">
           <label class="chip"><input type="checkbox" id="charging"> En charge</label>
           <label class="chip"><input type="checkbox" id="connected" checked> Connectée</label>
           <label class="chip"><select id="conn" aria-label="Type de connexion"><option>Bluetooth</option><option>USB</option></select></label>
         </div>
-        <p class="demo-note">Fais glisser le curseur : couleurs, éclair de charge et état hors ligne sont ceux du <b>vrai widget</b>.</p>
+        <button class="hid-btn" id="hidBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12h10"/><path d="M7 8h10a4 4 0 0 1 0 8H7a4 4 0 0 1 0-8Z"/><path d="M9 8V6"/><path d="M15 8V6"/></svg>
+          <span id="hidLabel">Connecter ma manette</span>
+        </button>
+        <p class="hid-msg" id="hidMsg" hidden></p>
+        <p class="demo-note">Curseur au <b>1 %</b> près, ou branche ta DualSense en USB / Bluetooth et clique sur <b>Connecter ma manette</b> pour lire son vrai niveau.</p>
       </div>
     </div>
   </div>
@@ -422,6 +443,8 @@ footer a:hover{color:var(--text)}
       <div class="frow"><span class="num">04</span><div><h3>Apparition automatique</h3><p>Allume la manette, le widget arrive. Éteins-la, il disparaît après 3 secondes. L'option se désactive dans le menu.</p></div></div>
       <div class="frow"><span class="num">05</span><div><h3>Icône de notification</h3><p>Clic gauche pour afficher ou masquer, clic droit pour le menu : taille, premier plan, masquage auto, démarrage avec Windows.</p></div></div>
       <div class="frow"><span class="num">06</span><div><h3>Discrète et déplaçable</h3><p>Derrière les autres fenêtres par défaut, redimensionnable par le coin (poignée invisible), position mémorisée.</p></div></div>
+      <div class="frow"><span class="num">07</span><div><h3>Niveau estimé à 1 %</h3><p>La manette n'envoie que 11 paliers. Le widget estime la valeur entre deux paliers, l'affiche avec un « ≈ » et s'ajuste à ton rythme de décharge. Désactivable dans le menu.</p></div></div>
+      <div class="frow"><span class="num">08</span><div><h3>100 % local</h3><p>Aucun compte, aucun serveur, aucune remontée de données : tout se passe entre la manette et ton PC.</p></div></div>
     </div>
   </div>
 </section>
@@ -434,6 +457,7 @@ footer a:hover{color:var(--text)}
         <h2 style="margin-bottom:18px">Un lecteur, pas un pilote</h2>
         <p>Le widget ouvre le périphérique HID de la manette et <b>écoute</b> les rapports que Windows reçoit déjà. Il n'envoie aucune commande : pas de vibration, pas de LED, pas de changement de fréquence.</p>
         <p>C'est ce qui lui permet de fonctionner sans dépendance, mais aussi de <b>ne pas peser sur la batterie</b> de la manette. Le détail des octets est dans le tableau ci-contre.</p>
+        <p>La manette ne transmet que <b>11 paliers</b> (0 à 10). Entre deux paliers, le widget estime la valeur à 1 % près à partir du temps écoulé, et la marque d'un <b>≈</b> : c'est une estimation, pas une mesure. Le menu permet de revenir à la valeur brute.</p>
         <span class="pill">● lecture seule</span>
       </div>
       <div class="spec" role="table" aria-label="Détails techniques de lecture">
@@ -441,6 +465,8 @@ footer a:hover{color:var(--text)}
         <div class="spec-row" role="row"><span>Rapport Bluetooth</span><b>0x31 · octet 54</b></div>
         <div class="spec-row" role="row"><span>Niveau</span><b>nibble bas · 0 → 10</b></div>
         <div class="spec-row" role="row"><span>État</span><b>nibble haut · 0/1/2</b></div>
+        <div class="spec-row" role="row"><span>Précision brute</span><b>11 paliers</b></div>
+        <div class="spec-row" role="row"><span>Affichage</span><b>estimation à 1 % (≈)</b></div>
         <div class="spec-row" role="row"><span>Dépendances</span><b class="green">0</b></div>
         <div class="spec-row" role="row"><span>Licence</span><b>MIT</b></div>
       </div>
@@ -504,8 +530,12 @@ footer a:hover{color:var(--text)}
         <p><b>Non, de façon négligeable.</b> Le widget ne fait qu'écouter les rapports HID que la manette envoie déjà en continu à Windows. Il n'envoie aucune commande : pas de vibration, pas de LED, pas de requête spéciale, pas de changement de fréquence. La manette se comporte exactement comme si elle était simplement connectée à l'ordinateur.</p>
       </details>
       <details>
-        <summary>Pourquoi le niveau saute de 10 % en 10 % ?</summary>
-        <p>La manette ne transmet pas un pourcentage fin, mais un palier de <b>0 à 10</b>. Le widget affiche le milieu de chaque plage pour rester cohérent : palier 0 → <b>5 %</b>, palier 1 → <b>15 %</b>, et ainsi de suite jusqu'à <b>100 %</b>. C'est le même fonctionnement que le pilote Linux officiel.</p>
+        <summary>Quelle est la précision réelle du niveau ?</summary>
+        <p>La manette ne transmet que <b>11 paliers</b> (0 à 10), soit des tranches de 10 %. Il n'existe pas de valeur plus fine dans le rapport HID : un « vrai » 1 % n'est donc pas mesurable. Le widget affiche d'abord le milieu de la tranche (palier 0 → 5 %, palier 1 → 15 %, …), puis <b>estime</b> la descente entre deux paliers pour afficher une valeur à 1 % près, précédée de <b>≈</b>. L'option <b>« Estimation à 1 % »</b> du menu (clic droit) permet de revenir aux paliers bruts.</p>
+      </details>
+      <details>
+        <summary>Puis-je tester avec ma manette directement sur cette page ?</summary>
+        <p>Oui, dans <b>Chrome ou Edge sur ordinateur</b>. Branche la DualSense en USB ou Bluetooth, clique sur <b>« Connecter ma manette »</b> dans l'aperçu, puis choisis-la dans la fenêtre du navigateur. La page lit son niveau en direct via <b>WebHID</b>, avec les mêmes octets que le widget. Aucune donnée n'est envoyée : tout reste dans ton navigateur. Firefox et Safari ne prennent pas encore WebHID en charge.</p>
       </details>
       <details>
         <summary>Ça fonctionne en USB et en Bluetooth ?</summary>
@@ -547,7 +577,7 @@ footer a:hover{color:var(--text)}
 
 <footer>
   <div class="wrap">
-    <span>WIDGET BATTERIE PS5 · v1.0.0 · projet personnel de KROSOVO, non affilié à Sony.</span>
+    <span>WIDGET BATTERIE PS5 · v1.1.0 · projet personnel de KROSOVO, non affilié à Sony.</span>
     <span><a href="https://github.com/KROSOVO/widget-batterie-ps5">GitHub</a> · <a href="https://github.com/KROSOVO/widget-batterie-ps5/releases">Releases</a> · <a href="https://discord.com/users/809470888101543977">Discord</a> · <a href="https://github.com/KROSOVO/widget-batterie-ps5/blob/main/LICENSE">MIT</a></span>
   </div>
 </footer>
@@ -562,11 +592,31 @@ footer a:hover{color:var(--text)}
   const charging = document.getElementById('charging');
   const connected = document.getElementById('connected');
   const conn = document.getElementById('conn');
+  const hidBtn = document.getElementById('hidBtn');
+  const hidLabel = document.getElementById('hidLabel');
+  const hidMsg = document.getElementById('hidMsg');
+  const liveText = document.getElementById('liveText');
 
+  // --- mode « vraie manette » (WebHID) ---
+  const HID_FILTERS = [
+    { vendorId: 0x054c, productId: 0x0ce6 }, // DualSense
+    { vendorId: 0x054c, productId: 0x0df2 }, // DualSense Edge
+  ];
+  let hidDevice = null;
+  let live = false;
+  let liveLevel = null;
+  let liveStatus = null;
+  let liveConn = '';
+  let liveAnchor = 0;
+  let liveAnchorAt = 0;
+  let liveSpan = 3600;   // durée d'un palier de 10 %, ajustée automatiquement
+  let liveTimer = null;
+
+  // --- aperçu (couleurs et textes identiques au widget) ---
   function render(){
     const v = Number(range.value);
     const on = connected.checked;
-    const charge = charging.checked && on;
+    const charge = charging.checked && on && !(live && liveStatus === 2);
 
     out.textContent = v + ' %';
     pct.textContent = v + '%';
@@ -584,18 +634,168 @@ footer a:hover{color:var(--text)}
     wd.style.setProperty('--col', color);
     document.querySelector('.demo').style.setProperty('--sc', color);
 
-    let label = charge ? 'En charge' : (v >= 100 ? 'Chargée' : 'Sur batterie');
+    let label;
+    if (live && liveStatus === 2) label = 'Chargée';
+    else if (charge) label = 'En charge';
+    else if (v >= 100) label = 'Chargée';
+    else label = 'Sur batterie';
     status.textContent = label + ' · ' + conn.value;
 
     range.disabled = !on;
     charging.disabled = !on;
     conn.disabled = !on;
+    if (live) {
+      range.disabled = true;
+      charging.disabled = true;
+      connected.disabled = true;
+      conn.disabled = true;
+    }
   }
+
+  // --- décodage d'un rapport HID (mêmes offsets que le widget) ---
+  function parseBattery(reportId, data){
+    let off, kind;
+    if (reportId === 0x01 && data.byteLength >= 53) { off = 52; kind = 'USB'; }
+    else if (reportId === 0x31 && data.byteLength >= 54) { off = 53; kind = 'Bluetooth'; }
+    else return null;
+    const b = data.getUint8(off);
+    return { level: b & 0x0f, status: (b >> 4) & 0x0f, conn: kind };
+  }
+
+  function estimate(){
+    if (liveLevel === null) return null;
+    if (liveStatus !== 0 || liveLevel >= 10) return Math.min(liveLevel * 10 + 5, 100);
+    const lo = liveLevel * 10;
+    const span = Math.max(60, liveSpan);
+    const frac = Math.min(1, Math.max(0, (Date.now() / 1000 - liveAnchorAt) / span));
+    return Math.round(liveAnchor - frac * (liveAnchor - lo));
+  }
+
+  function syncLive(){
+    if (!live) return;
+    const p = estimate();
+    if (p === null) return;
+    connected.checked = true;
+    charging.checked = liveStatus === 1;
+    conn.value = liveConn;
+    range.value = p;
+    render();
+  }
+
+  function feedReport(reportId, data){
+    const b = parseBattery(reportId, data);
+    if (!b) return false;
+    const now = Date.now() / 1000;
+    if (b.level !== liveLevel) {
+      if (liveLevel !== null && b.level < liveLevel && liveAnchorAt) {
+        const span = now - liveAnchorAt;
+        if (span > 60 && span < 8 * 3600) liveSpan = 0.5 * liveSpan + 0.5 * span;
+      }
+      if (liveLevel !== null && b.level < liveLevel) {
+        liveAnchor = Math.min(b.level * 10 + 9, 100);   // continuité 80 % -> 79 %
+      } else {
+        liveAnchor = Math.min(b.level * 10 + 5, 100);   // première lecture
+      }
+      liveAnchorAt = now;
+      liveLevel = b.level;
+    }
+    liveStatus = b.status;
+    liveConn = b.conn;
+    syncLive();
+    return true;
+  }
+
+  function showMsg(text, cls){
+    hidMsg.textContent = text || '';
+    hidMsg.hidden = !text;
+    hidMsg.className = 'hid-msg' + (cls ? ' ' + cls : '');
+  }
+
+  function setLiveUI(on){
+    live = on;
+    hidBtn.classList.toggle('live', on);
+    hidLabel.textContent = on ? 'Déconnecter la manette' : 'Connecter ma manette';
+    liveText.textContent = on ? 'ta manette' : 'interactif';
+    connected.disabled = on;
+    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+    if (on) {
+      showMsg('Lecture en direct : la page ne fait qu’écouter les rapports HID de la manette.', 'ok');
+      liveTimer = setInterval(syncLive, 20000);
+    }
+    render();
+  }
+
+  async function connect(){
+    if (!('hid' in navigator) || !navigator.hid) {
+      showMsg('WebHID n’est pas disponible dans ce navigateur. Utilise Chrome ou Edge sur ordinateur, ou installe le widget.', 'err');
+      return;
+    }
+    hidBtn.disabled = true;
+    try {
+      const devices = await navigator.hid.requestDevice({ filters: HID_FILTERS });
+      if (!devices || !devices.length) {
+        showMsg('Aucune manette choisie.', '');
+        return;
+      }
+      hidDevice = devices[0];
+      if (!hidDevice.opened) await hidDevice.open();
+      hidDevice.addEventListener('inputreport', onInputReport);
+      hidDevice.addEventListener('disconnect', onHidDisconnect);
+      setLiveUI(true);
+      setTimeout(function(){
+        if (live && liveLevel === null) {
+          showMsg('Manette ouverte, mais aucune donnée reçue. Appuie sur un bouton de la manette.', 'err');
+        }
+      }, 3000);
+    } catch (err) {
+      const reason = (err && err.message) ? err.message : String(err);
+      showMsg('Connexion impossible : ' + reason + '. Ferme le widget s’il est ouvert, puis réessaie.', 'err');
+    } finally {
+      hidBtn.disabled = false;
+    }
+  }
+
+  async function disconnect(silent){
+    if (hidDevice) {
+      hidDevice.removeEventListener('inputreport', onInputReport);
+      hidDevice.removeEventListener('disconnect', onHidDisconnect);
+      try { if (hidDevice.opened) await hidDevice.close(); } catch (e) {}
+    }
+    const wasLive = live;
+    hidDevice = null;
+    liveLevel = null;
+    liveStatus = null;
+    liveConn = '';
+    setLiveUI(false);
+    connected.checked = true;
+    connected.disabled = false;
+    charging.checked = false;
+    conn.value = 'Bluetooth';
+    range.value = 75;
+    render();
+    if (wasLive && !silent) showMsg('Manette déconnectée — retour à l’aperçu interactif.', '');
+  }
+
+  function onInputReport(e){ feedReport(e.reportId, e.data); }
+  function onHidDisconnect(){ disconnect(false); }
 
   range.addEventListener('input', render);
   charging.addEventListener('change', render);
   connected.addEventListener('change', render);
   conn.addEventListener('change', render);
+  hidBtn.addEventListener('click', function(){
+    if (live) disconnect(false);
+    else connect();
+  });
+
+  // Petit point d'entrée pour les tests / usages avancés.
+  window.WidgetPreview = {
+    parseBattery: parseBattery,
+    feedReport: feedReport,
+    estimate: estimate,
+    state: function(){ return { live: live, level: liveLevel, status: liveStatus, conn: liveConn }; },
+  };
+
   render();
 })();
 </script>
