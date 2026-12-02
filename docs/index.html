@@ -321,7 +321,7 @@ footer a:hover{color:var(--text)}
       <a href="#technique">Technique</a>
       <a href="#installation">Installation</a>
       <a href="#faq">FAQ</a>
-      <span class="ver">v1.1.1</span>
+      <span class="ver">v1.1.2</span>
     </div>
   </div>
 </nav>
@@ -352,7 +352,7 @@ footer a:hover{color:var(--text)}
         </a>
       </div>
       <div class="meta">
-        <span class="on"><i></i>v1.1.1</span>
+        <span class="on"><i></i>v1.1.2</span>
         <span><i></i>Python 3.8+</span>
         <span><i></i>0 dépendance</span>
         <span><i></i>Niveau à 1 % près</span>
@@ -443,7 +443,7 @@ footer a:hover{color:var(--text)}
       <div class="frow"><span class="num">04</span><div><h3>Apparition automatique</h3><p>Allume la manette, le widget arrive. Éteins-la, il disparaît après 3 secondes. L'option se désactive dans le menu.</p></div></div>
       <div class="frow"><span class="num">05</span><div><h3>Icône de notification</h3><p>Clic gauche pour afficher ou masquer, clic droit pour le menu : taille, premier plan, masquage auto, démarrage avec Windows.</p></div></div>
       <div class="frow"><span class="num">06</span><div><h3>Discrète et déplaçable</h3><p>Derrière les autres fenêtres par défaut, redimensionnable par le coin (poignée invisible), position mémorisée.</p></div></div>
-      <div class="frow"><span class="num">07</span><div><h3>Niveau estimé à 1 %</h3><p>La manette n'envoie que 11 paliers. Le widget estime la valeur entre deux paliers, l'affiche avec un « ≈ » et s'ajuste à ton rythme de décharge. Désactivable dans le menu.</p></div></div>
+      <div class="frow"><span class="num">07</span><div><h3>Niveau estimé à 1 %</h3><p>La manette n'envoie que 11 paliers. Le widget estime la valeur entre deux paliers, l'affiche avec un « = » et s'ajuste à ton rythme de décharge. Désactivable dans le menu.</p></div></div>
       <div class="frow"><span class="num">08</span><div><h3>100 % local</h3><p>Aucun compte, aucun serveur, aucune remontée de données : tout se passe entre la manette et ton PC.</p></div></div>
     </div>
   </div>
@@ -457,7 +457,7 @@ footer a:hover{color:var(--text)}
         <h2 style="margin-bottom:18px">Un lecteur, pas un pilote</h2>
         <p>Le widget ouvre le périphérique HID de la manette et <b>écoute</b> les rapports que Windows reçoit déjà. Il n'envoie aucune commande : pas de vibration, pas de LED, pas de changement de fréquence.</p>
         <p>C'est ce qui lui permet de fonctionner sans dépendance, mais aussi de <b>ne pas peser sur la batterie</b> de la manette. Le détail des octets est dans le tableau ci-contre.</p>
-        <p>La manette ne transmet que <b>11 paliers</b> (0 à 10). Entre deux paliers, le widget estime la valeur à 1 % près à partir du temps écoulé, et la marque d'un <b>≈</b> : c'est une estimation, pas une mesure. Le menu permet de revenir à la valeur brute.</p>
+        <p>La manette ne transmet que <b>11 paliers</b> (0 à 10). Entre deux paliers, le widget estime la valeur à 1 % près à partir du temps écoulé, et la marque d'un <b>=</b> : c'est une estimation, pas une mesure. Le menu permet de revenir à la valeur brute.</p>
         <span class="pill">● lecture seule</span>
       </div>
       <div class="spec" role="table" aria-label="Détails techniques de lecture">
@@ -466,7 +466,7 @@ footer a:hover{color:var(--text)}
         <div class="spec-row" role="row"><span>Niveau</span><b>nibble bas · 0 → 10</b></div>
         <div class="spec-row" role="row"><span>État</span><b>nibble haut · 0/1/2</b></div>
         <div class="spec-row" role="row"><span>Précision brute</span><b>11 paliers</b></div>
-        <div class="spec-row" role="row"><span>Affichage</span><b>estimation à 1 % (≈)</b></div>
+        <div class="spec-row" role="row"><span>Affichage</span><b>estimation à 1 % (=)</b></div>
         <div class="spec-row" role="row"><span>Dépendances</span><b class="green">0</b></div>
         <div class="spec-row" role="row"><span>Licence</span><b>MIT</b></div>
       </div>
@@ -531,7 +531,11 @@ footer a:hover{color:var(--text)}
       </details>
       <details>
         <summary>Quelle est la précision réelle du niveau ?</summary>
-        <p>La manette ne transmet que <b>11 paliers</b> (0 à 10), soit des tranches de 10 %. Il n'existe pas de valeur plus fine dans le rapport HID : un « vrai » 1 % n'est donc pas mesurable. Le widget affiche d'abord le milieu de la tranche (palier 0 → 5 %, palier 1 → 15 %, …), puis <b>estime</b> la descente entre deux paliers pour afficher une valeur à 1 % près, précédée de <b>≈</b>. L'option <b>« Estimation à 1 % »</b> du menu (clic droit) permet de revenir aux paliers bruts.</p>
+        <p>La manette ne transmet que <b>11 paliers</b> (0 à 10), soit des tranches de 10 %. Il n'existe pas de valeur plus fine dans le rapport HID : un « vrai » 1 % n'est donc pas mesurable. Le widget affiche d'abord le milieu de la tranche (palier 0 → 5 %, palier 1 → 15 %, …), puis <b>estime</b> la descente entre deux paliers pour afficher une valeur à 1 % près, précédée de <b>=</b>. L'option <b>« Estimation à 1 % »</b> du menu (clic droit) permet de revenir aux paliers bruts.</p>
+      </details>
+      <details>
+        <summary>Le widget joue-t-il un son ou affiche-t-il des notifications ?</summary>
+        <p><b>Non.</b> Le widget ne joue aucun son et n'affiche aucune notification : il se contente de lire les rapports HID et de dessiner la fenêtre. Si tu entends un son à chaque changement de niveau, il vient d'une autre application (par exemple un autre indicateur de batterie installé à côté).</p>
       </details>
       <details>
         <summary>Puis-je tester avec ma manette directement sur cette page ?</summary>
@@ -577,7 +581,7 @@ footer a:hover{color:var(--text)}
 
 <footer>
   <div class="wrap">
-    <span>WIDGET BATTERIE PS5 · v1.1.1 · projet personnel de KROSOVO, non affilié à Sony.</span>
+    <span>WIDGET BATTERIE PS5 · v1.1.2 · projet personnel de KROSOVO, non affilié à Sony.</span>
     <span><a href="https://github.com/KROSOVO/widget-batterie-ps5">GitHub</a> · <a href="https://github.com/KROSOVO/widget-batterie-ps5/releases">Releases</a> · <a href="https://discord.com/users/809470888101543977">Discord</a> · <a href="https://github.com/KROSOVO/widget-batterie-ps5/blob/main/LICENSE">MIT</a></span>
   </div>
 </footer>

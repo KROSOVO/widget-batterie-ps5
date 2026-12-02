@@ -48,7 +48,7 @@ d'afficher son niveau en direct, sans rien installer.
 |---|---|
 | Toujours au premier plan | Passe la fenêtre au-dessus des autres (sinon elle reste derrière) |
 | Taille → Petit / Moyen / Grand | Tailles prédéfinies |
-| Estimation à 1 % (≈) | Lisse l'affichage entre deux paliers ; à décocher pour revenir aux paliers bruts |
+| Estimation à 1 % (=) | Lisse l'affichage entre deux paliers ; à décocher pour revenir aux paliers bruts |
 | Masquer quand la manette s'éteint | Masque la fenêtre 3 s après extinction de la manette |
 | Démarrer avec Windows | Lance le widget automatiquement à l'ouverture de session |
 | Aide / Discord | Ouvre le profil Discord (support) |
@@ -80,8 +80,12 @@ d'afficher son niveau en direct, sans rien installer.
 *La manette ne transmet que **11 paliers** (0 à 10) : un « vrai » 1 % n'est pas
 mesurable. Le widget affiche le milieu de la plage (palier `0` → **5 %**,
 palier `1` → **15 %**, …) puis **estime** la valeur à 1 % près entre deux
-paliers, marquée d'un `≈`. L'option « Estimation à 1 % » du menu (clic droit)
+paliers, marquée d'un `=`. L'option « Estimation à 1 % » du menu (clic droit)
 permet de revenir aux paliers bruts.*
+
+*Le widget ne joue aucun son et n'affiche aucune notification : seuls les
+rapports HID sont lus. Un son entendu à chaque changement de niveau vient donc
+d'une autre application.*
 
 ## 🛠️ Diagnostic (optionnel)
 

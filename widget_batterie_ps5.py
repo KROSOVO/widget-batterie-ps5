@@ -936,7 +936,7 @@ class BatteryWidget:
 
         self.estimate_var = tk.IntVar(value=1)
         self.menu.add_checkbutton(
-            label="Estimation à 1 %  (≈)",
+            label="Estimation à 1 %  (=)",
             variable=self.estimate_var, onvalue=1, offvalue=0,
             command=self.toggle_estimate,
         )
@@ -1196,10 +1196,10 @@ class BatteryWidget:
             color = self.color_for(percent, status)
             self.draw_battery(c, percent, status, color, sx, sy, s)
             # La manette n'envoie que des paliers de 10 % : entre deux
-            # paliers, la valeur est une estimation (marquée « ≈ »).
+            # paliers, la valeur est une estimation (marquée « = »).
             approx = (bool(getattr(self.state, "estimate", False))
                       and status == 0x0 and percent < 100)
-            value = f"≈{percent}%" if approx else f"{percent}%"
+            value = f"={percent}%" if approx else f"{percent}%"
             c.create_text(172 * sx, 78 * sy, text=value, anchor="center",
                           fill=color, font=self.f_big)
             c.create_text(130 * sx, 128 * sy, text=self.status_text(status, conn),
