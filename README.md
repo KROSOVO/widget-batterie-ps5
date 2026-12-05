@@ -60,11 +60,13 @@ d'afficher son niveau en direct, sans rien installer.
 - La fenêtre apparaît **automatiquement quand tu allumes ta manette** et se
   masque quand tu l'éteins (option activable/désactivable).
 - Elle est **derrière les autres fenêtres** par défaut (elle ne gêne pas).
-- La position est mémorisée entre deux lancements.
+- La **position et la taille** sont mémorisées : le widget rouvre à l'endroit
+  et à la taille où tu l'as laissé.
 - La lecture est **passive** : le widget écoute les rapports HID que la manette
-  envoie déjà à Windows, sans jamais lui envoyer de commande (ni vibration, ni
-  LED, ni changement de fréquence). La consommation supplémentaire est donc
-  négligeable.
+  envoie à Windows et ne modifie aucun réglage (ni vibration, ni LED, ni
+  changement de fréquence). À la connexion, il envoie une seule demande de
+  lecture (calibration) pour que la manette transmette sa batterie tout de
+  suite, sans avoir à lancer un jeu. La consommation reste négligeable.
 
 ## 🎨 Ce que ça affiche
 

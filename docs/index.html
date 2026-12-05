@@ -321,7 +321,7 @@ footer a:hover{color:var(--text)}
       <a href="#technique">Technique</a>
       <a href="#installation">Installation</a>
       <a href="#faq">FAQ</a>
-      <span class="ver">v1.1.2</span>
+      <span class="ver">v1.1.3</span>
     </div>
   </div>
 </nav>
@@ -352,7 +352,7 @@ footer a:hover{color:var(--text)}
         </a>
       </div>
       <div class="meta">
-        <span class="on"><i></i>v1.1.2</span>
+        <span class="on"><i></i>v1.1.3</span>
         <span><i></i>Python 3.8+</span>
         <span><i></i>0 dépendance</span>
         <span><i></i>Niveau à 1 % près</span>
@@ -442,7 +442,7 @@ footer a:hover{color:var(--text)}
       <div class="frow"><span class="num">03</span><div><h3>Couleurs immédiates</h3><p>Vert au-dessus de 50 %, orange entre 20 et 49 %, rouge en dessous. En charge : bleu et éclair. Pleine : verte.</p></div></div>
       <div class="frow"><span class="num">04</span><div><h3>Apparition automatique</h3><p>Allume la manette, le widget arrive. Éteins-la, il disparaît après 3 secondes. L'option se désactive dans le menu.</p></div></div>
       <div class="frow"><span class="num">05</span><div><h3>Icône de notification</h3><p>Clic gauche pour afficher ou masquer, clic droit pour le menu : taille, premier plan, masquage auto, démarrage avec Windows.</p></div></div>
-      <div class="frow"><span class="num">06</span><div><h3>Discrète et déplaçable</h3><p>Derrière les autres fenêtres par défaut, redimensionnable par le coin (poignée invisible), position mémorisée.</p></div></div>
+      <div class="frow"><span class="num">06</span><div><h3>Discrète et déplaçable</h3><p>Derrière les autres fenêtres par défaut, redimensionnable par le coin (poignée invisible), position et taille mémorisées.</p></div></div>
       <div class="frow"><span class="num">07</span><div><h3>Niveau estimé à 1 %</h3><p>La manette n'envoie que 11 paliers. Le widget estime la valeur entre deux paliers, l'affiche avec un « = » et s'ajuste à ton rythme de décharge. Désactivable dans le menu.</p></div></div>
       <div class="frow"><span class="num">08</span><div><h3>100 % local</h3><p>Aucun compte, aucun serveur, aucune remontée de données : tout se passe entre la manette et ton PC.</p></div></div>
     </div>
@@ -455,7 +455,7 @@ footer a:hover{color:var(--text)}
       <div>
         <span class="kicker">03 / Sous le capot</span>
         <h2 style="margin-bottom:18px">Un lecteur, pas un pilote</h2>
-        <p>Le widget ouvre le périphérique HID de la manette et <b>écoute</b> les rapports que Windows reçoit déjà. Il n'envoie aucune commande : pas de vibration, pas de LED, pas de changement de fréquence.</p>
+        <p>Le widget ouvre le périphérique HID de la manette et <b>écoute</b> les rapports que Windows reçoit déjà. Il ne modifie aucun réglage : pas de vibration, pas de LED, pas de changement de fréquence. À la connexion, il envoie juste une <b>demande de lecture</b> (calibration) pour que la manette transmette sa batterie tout de suite, sans lancer de jeu.</p>
         <p>C'est ce qui lui permet de fonctionner sans dépendance, mais aussi de <b>ne pas peser sur la batterie</b> de la manette. Le détail des octets est dans le tableau ci-contre.</p>
         <p>La manette ne transmet que <b>11 paliers</b> (0 à 10). Entre deux paliers, le widget estime la valeur à 1 % près à partir du temps écoulé, et la marque d'un <b>=</b> : c'est une estimation, pas une mesure. Le menu permet de revenir à la valeur brute.</p>
         <span class="pill">● lecture seule</span>
@@ -527,7 +527,7 @@ footer a:hover{color:var(--text)}
     <div class="faq">
       <details open>
         <summary>Est-ce que ça gaspille la batterie de la manette ?</summary>
-        <p><b>Non, de façon négligeable.</b> Le widget ne fait qu'écouter les rapports HID que la manette envoie déjà en continu à Windows. Il n'envoie aucune commande : pas de vibration, pas de LED, pas de requête spéciale, pas de changement de fréquence. La manette se comporte exactement comme si elle était simplement connectée à l'ordinateur.</p>
+        <p><b>Non, de façon négligeable.</b> Le widget ne fait qu'écouter les rapports HID que la manette envoie à Windows. Il ne modifie aucun réglage : pas de vibration, pas de LED, pas de changement de fréquence. À la connexion, il envoie une seule demande de lecture (calibration) pour que la manette se mette à transmettre sa batterie immédiatement — c'est la même chose que fait le pilote officiel. La manette se comporte ensuite comme si elle était simplement connectée à l'ordinateur.</p>
       </details>
       <details>
         <summary>Quelle est la précision réelle du niveau ?</summary>
@@ -581,7 +581,7 @@ footer a:hover{color:var(--text)}
 
 <footer>
   <div class="wrap">
-    <span>WIDGET BATTERIE PS5 · v1.1.2 · projet personnel de KROSOVO, non affilié à Sony.</span>
+    <span>WIDGET BATTERIE PS5 · v1.1.3 · projet personnel de KROSOVO, non affilié à Sony.</span>
     <span><a href="https://github.com/KROSOVO/widget-batterie-ps5">GitHub</a> · <a href="https://github.com/KROSOVO/widget-batterie-ps5/releases">Releases</a> · <a href="https://discord.com/users/809470888101543977">Discord</a> · <a href="https://github.com/KROSOVO/widget-batterie-ps5/blob/main/LICENSE">MIT</a></span>
   </div>
 </footer>

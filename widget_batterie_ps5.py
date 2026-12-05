@@ -127,6 +127,9 @@ hid.HidD_GetHidGuid.restype = None
 hid.HidD_GetAttributes.argtypes = [wintypes.HANDLE, POINTER(HIDD_ATTRIBUTES)]
 hid.HidD_GetAttributes.restype = wintypes.BOOL
 
+hid.HidD_GetFeature.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.ULONG]
+hid.HidD_GetFeature.restype = wintypes.BOOL
+
 # --- setupapi.dll ---
 setupapi.SetupDiGetClassDevsW.argtypes = [
     POINTER(GUID), ctypes.c_void_p, ctypes.c_void_p, wintypes.DWORD,
@@ -266,8 +269,26 @@ def find_dualsense():
                 OPEN_EXISTING, FILE_FLAG_OVERLAPPED, None,
             )
             if handle != INVALID_HANDLE_VALUE:
+                wake_dualsense(handle)
                 return handle, DUALSENSE_PIDS[pid]
     return None
+
+
+def wake_dualsense(handle):
+    """Déclenche l'envoi du rapport complet (batterie) par la manette.
+
+    En Bluetooth, la DualSense ne transmet par défaut que le rapport « simple »
+    (boutons + sticks, sans batterie). Elle ne bascule vers le rapport complet
+    (0x31, 78 octets, avec la batterie) que lorsqu'un hôte lui demande ses
+    données de calibration. On fait donc cette demande dès la connexion, pour
+    que le pourcentage soit correct sans avoir à lancer un jeu.
+    """
+    try:
+        buf = (ctypes.c_ubyte * 41)()
+        buf[0] = 0x05  # rapport de calibration (feature report)
+        return bool(hid.HidD_GetFeature(handle, ctypes.cast(buf, ctypes.c_void_p), 41))
+    except Exception:
+        return False
 
 
 # ---------------------------------------------------------------------------
@@ -897,7 +918,7 @@ class BatteryWidget:
 
         self._build_menu()
 
-        self._load_position()
+        self._load_geometry()
         self.draw()
 
         # Icône de notification (barre des tâches)
@@ -989,6 +1010,8 @@ class BatteryWidget:
             self.root.geometry(f"+{self._drag[2] + dx}+{self._drag[3] + dy}")
 
     def on_release(self, e):
+        if self._drag or self._resize:
+            self._save_geometry()
         self._drag = None
         self._resize = None
 
@@ -1052,6 +1075,7 @@ class BatteryWidget:
 
     def set_size(self, w, h):
         self.root.geometry(f"{w}x{h}")
+        self._save_geometry()
 
     # --- actions du menu / de la zone de notification ---
     def toggle_topmost(self):
@@ -1106,7 +1130,7 @@ class BatteryWidget:
             self.menu.grab_release()
 
     def quit(self):
-        self._save_position()
+        self._save_geometry()
         self.state.stop = True
         try:
             self.tray.stop()
@@ -1118,13 +1142,19 @@ class BatteryWidget:
     def _cfg_path(self):
         return os.path.join(os.path.dirname(os.path.abspath(__file__)), ".widget_ps5.cfg")
 
-    def _load_position(self):
+    def _load_geometry(self):
         try:
             with open(self._cfg_path(), "r") as f:
                 parts = f.read().split()
-                if len(parts) == 2:
+                if len(parts) >= 2:
                     x, y = int(parts[0]), int(parts[1])
-                    self.root.geometry(f"+{x}+{y}")
+                    # Taille mémorisée (sinon taille de base) : la taille
+                    # actuelle devient ainsi la taille de base au démarrage.
+                    w = int(parts[2]) if len(parts) >= 4 else BASE_W
+                    h = int(parts[3]) if len(parts) >= 4 else BASE_H
+                    w = max(MIN_W, w)
+                    h = max(MIN_H, h)
+                    self.root.geometry(f"{w}x{h}+{x}+{y}")
                     return
         except Exception:
             pass
@@ -1132,10 +1162,11 @@ class BatteryWidget:
             f"{BASE_W}x{BASE_H}+{self.root.winfo_screenwidth() - BASE_W - 40}+60"
         )
 
-    def _save_position(self):
+    def _save_geometry(self):
         try:
             with open(self._cfg_path(), "w") as f:
-                f.write(f"{self.root.winfo_x()} {self.root.winfo_y()}")
+                f.write(f"{self.root.winfo_x()} {self.root.winfo_y()} "
+                        f"{self.root.winfo_width()} {self.root.winfo_height()}")
         except Exception:
             pass
 
